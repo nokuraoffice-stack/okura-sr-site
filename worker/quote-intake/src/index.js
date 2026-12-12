@@ -98,7 +98,7 @@ export default {
     const id = `Q-${new Date().toISOString().slice(0, 10).replace(/-/g, '')}-${crypto.randomUUID().slice(0, 8)}`;
     try { await saveToNotion(env, id, data); } catch (e) {
       console.error(e.message);
-      return json(503, { error: '現在受け付けできません。時間をおくか、メールでご連絡ください', email: 'nokuraoffice@gmail.com' });
+      return json(503, { error: '現在受け付けできません。時間をおくか、メールでご連絡ください', email: 'noriaki@okura-sr.jp' });
     }
     return json(202, {
       receipt_id: id,

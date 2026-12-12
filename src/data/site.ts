@@ -16,7 +16,7 @@ export const SITE = {
   tel: '075-211-6000',
   telIntl: '+81-75-211-6000',
   telNote: '京都太陽合同事務所 代表',
-  email: 'nokuraoffice@gmail.com',
+  email: 'noriaki@okura-sr.jp',
   founded: '2018',
   catch: '自動化で、人事をもっと軽く。',
   catchSub: '手続きも給与計算も、仕組みで回せます。経営者の時間は、経営に使ってください。',
