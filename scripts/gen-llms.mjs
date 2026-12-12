@@ -91,7 +91,7 @@ for (const file of files) {
 }
 
 // ---- 3. llms.txt / llms-full.txt ----
-const order = ['/', '/services/', '/automation/', '/pricing/', '/about/', '/faq/', '/ai-policy/', '/news/', '/contact/', '/privacy/'];
+const order = ['/', '/services/', '/automation/', '/pricing/', '/about/', '/faq/', '/agents/', '/ai-policy/', '/news/', '/contact/', '/privacy/'];
 const rank = (p) => { const i = order.indexOf(p); return i === -1 ? order.length : i; };
 pages.sort((a, b) => rank(a.path) - rank(b.path) || a.path.localeCompare(b.path));
 

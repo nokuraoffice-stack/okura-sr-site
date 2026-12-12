@@ -1,0 +1,43 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://okura-sr.jp/agents/quote-request.schema.json",
+  "title": "見積依頼（AIエージェント用）",
+  "description": "大倉社会保険労務士事務所への見積依頼。POST https://okura-sr.jp/api/quote に application/json で送る。従業員個人の情報（氏名・給与・マイナンバー・健康情報など）は送らないこと。",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["human_approved", "contact", "employee_band", "services"],
+  "properties": {
+    "human_approved": { "const": true, "description": "依頼主本人（人）がこの送信内容を確認し、送信を承認していること。" },
+    "agent": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "name": { "type": "string", "maxLength": 80, "description": "エージェントの名称（例: 製品名）" },
+        "operator": { "type": "string", "maxLength": 80, "description": "提供元の事業者名" }
+      }
+    },
+    "contact": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["name", "email"],
+      "properties": {
+        "name": { "type": "string", "minLength": 1, "maxLength": 80, "description": "返信先のご担当者名" },
+        "email": { "type": "string", "format": "email", "maxLength": 200 },
+        "company": { "type": "string", "maxLength": 120 },
+        "phone": { "type": "string", "maxLength": 30 }
+      }
+    },
+    "employee_band": { "enum": ["1-9", "10-29", "30-49", "50-99", "100+", "unknown"], "description": "従業員数の帯" },
+    "prefecture": { "type": "string", "maxLength": 20, "description": "本社所在地の都道府県" },
+    "industry": { "type": "string", "maxLength": 80 },
+    "services": {
+      "type": "array", "minItems": 1, "maxItems": 7, "uniqueItems": true,
+      "items": { "enum": ["procedures", "payroll", "rules", "consulting", "subsidy", "training", "other"] },
+      "description": "procedures=手続き代行 / payroll=給与計算 / rules=就業規則・規程 / consulting=相談 / subsidy=助成金・制度設計 / training=教育研修"
+    },
+    "contract_type": { "enum": ["advisory", "payroll_only", "procedures_only", "spot", "undecided"] },
+    "current_tools": { "type": "string", "maxLength": 200, "description": "利用中の給与・勤怠ソフトなど" },
+    "situation": { "type": "string", "maxLength": 1000, "description": "現在の状況と相談したいこと（個人が特定される情報は書かない）" },
+    "desired_start": { "type": "string", "maxLength": 40 }
+  }
+}

@@ -44,6 +44,7 @@ export const CRUMB_LABELS: Record<string, string> = {
   training: '教育研修',
   automation: '業務自動化・AI活用',
   'ai-policy': '生成AI利用方針',
+  agents: 'AIエージェントの方へ',
   about: '事務所概要',
   faq: 'よくある質問',
   pricing: '料金目安',
