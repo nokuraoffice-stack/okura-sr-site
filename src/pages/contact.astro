@@ -4,11 +4,11 @@ import PageHead from '../components/PageHead.astro';
 import Draft from '../components/Draft.astro';
 import { SITE } from '../data/site';
 // Googleフォームの埋め込みURL（未設定の間はプレースホルダを表示）
-const FORM_URL = '';
+const FORM_URL = 'https://docs.google.com/forms/d/e/1FAIpQLScFRlnPS2cjHSy9W7MLhFb_lW2NNA5n-ljmWRbTGKI3dGuNKA/viewform?embedded=true';
 ---
-<Base title="お問い合わせ" description="大倉社会保険労務士事務所へのお問い合わせ。初回のご相談（60分まで）とお見積りは無料です。フォーム・メール・電話で受け付けています。" updated="2026-11-07" showCta={false}>
+<Base title="お問い合わせ" description="大倉社会保険労務士事務所へのお問い合わせ。初回のご相談（60分まで）とお見積りは無料です。フォーム・メール・電話で受け付けています。" updated="2026-12-12" showCta={false}>
   <div class="wrap">
-    <PageHead title="お問い合わせ" eyebrow="Contact" lead="「これは相談していいことだろうか」という段階で、お気軽にご連絡ください。初回のご相談（60分まで）とお見積りは無料です。" updated="2026-11-07" />
+    <PageHead title="お問い合わせ" eyebrow="Contact" lead="「これは相談していいことだろうか」という段階で、お気軽にご連絡ください。初回のご相談（60分まで）とお見積りは無料です。" updated="2026-12-12" />
 
     <section aria-labelledby="h-direct">
       <h2 id="h-direct" style="margin-top:0">メール・電話</h2>
@@ -29,7 +29,7 @@ const FORM_URL = '';
     <section class="section contact-form" aria-labelledby="h-form">
       <h2 id="h-form">お問い合わせフォーム</h2>
       {FORM_URL ? (
-        <iframe src={FORM_URL} title="お問い合わせフォーム" width="100%" height="1100" loading="lazy" style="border:1px solid var(--c-line);max-width:760px;display:block">読み込んでいます…</iframe>
+        <iframe src={FORM_URL} title="お問い合わせフォーム" width="100%" height="1500" loading="lazy" style="border:1px solid var(--c-line);max-width:760px;display:block">読み込んでいます…</iframe>
       ) : (
         <div class="box" style="padding:24px;max-width:760px;background:var(--c-teal-pale)">
           <p style="margin:0"><span class="badge">準備中</span> Googleフォームを設置予定です。現在はメールまたはお電話でお問い合わせください。</p>
