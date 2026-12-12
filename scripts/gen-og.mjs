@@ -11,7 +11,7 @@ body{margin:0;width:1200px;height:630px;font-family:'IBM Plex Sans JP',sans-seri
 h1{font-size:68px;line-height:1.25;margin:0}.sub{font-size:24px;color:#4A5461;margin-top:18px}
 .t{display:flex;gap:14px}.tile{border:1px solid #D5DDE0;background:#fff;padding:14px 20px}.n{font-family:'IBM Plex Mono';font-size:40px;color:#17798A;font-weight:600;line-height:1}.l{font-size:18px;color:#4A5461;margin-top:6px}
 </style></head><body><div class="h"><span class="sq"></span>大倉社会保険労務士事務所<span style="font-weight:500;color:#4A5461;font-size:22px">京都・代表 大倉教晃</span></div>
-<div><h1>労務を、仕組みで回す<br>事務所です。</h1><div class="sub">従業員1〜50名の中小企業・成長企業向け ／ 全国オンライン対応</div></div>
+<div><h1>人のことは<br>仕組みに任せる。</h1><div class="sub">給与計算と社会保険手続きを自動化 ／ 全国オンライン対応</div></div>
 <div class="t"><div class="tile"><div class="n">2018</div><div class="l">開業（京都）</div></div><div class="tile"><div class="n">全国</div><div class="l">リモートで完結</div></div><div class="tile"><div class="n">100%</div><div class="l">電子申請</div></div></div></body></html>`;
 const logo = `<!doctype html><html><body style="margin:0;width:512px;height:512px;background:#fff;display:flex;align-items:center;justify-content:center"><div style="width:320px;height:320px;background:#6CC1CC;display:flex;align-items:center;justify-content:center"><div style="width:128px;height:128px;background:#17798A"></div></div></body></html>`;
 const browser = await chromium.launch();

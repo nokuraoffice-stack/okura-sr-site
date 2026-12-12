@@ -18,7 +18,7 @@ export const SITE = {
   telNote: '京都太陽合同事務所 代表',
   email: 'nokuraoffice@gmail.com',
   founded: '2018',
-  catch: '自動化で、労務をもっと軽く。',
+  catch: '自動化で、人事をもっと軽く。',
   catchSub: '手続きも給与計算も、仕組みで回せます。経営者の時間は、経営に使ってください。',
   partner: { name: '京都太陽合同事務所', url: 'https://taiyo-rna.jp/', profile: 'https://taiyo-rna.jp/jimusho/' },
   association: '京都府社会保険労務士会',

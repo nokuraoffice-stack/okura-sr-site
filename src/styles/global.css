@@ -117,6 +117,7 @@ main { display: block; padding-bottom: 3rem; }
 .hero-inner { display: grid; gap: 1.6rem; }
 .hero h1 { font-size: clamp(1.8rem, 6vw, 2.7rem); margin-bottom: .5em; }
 .hero p { color: var(--c-muted); max-width: 640px; }
+.hero p.hero-def { color: #5B6770; font-size: .875rem; line-height: 1.7; margin: -.2em 0 .9em; }
 .tiles { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
 .tile { padding: 14px 12px; display: flex; flex-direction: column; gap: 4px; background: var(--c-bg); }
 .tile .n { font-family: var(--font-mono); font-size: clamp(1.4rem, 5vw, 2rem); font-weight: 600; line-height: 1; color: var(--c-teal-dark); }
