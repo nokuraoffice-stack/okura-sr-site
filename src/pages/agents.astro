@@ -3,7 +3,7 @@ import Base from '../layouts/Base.astro';
 import PageHead from '../components/PageHead.astro';
 import { SITE } from '../data/site';
 // 受付口（Cloudflare Worker）を動かしたら true にする。false のあいだは「準備中」と表示する。
-const OPEN = false;
+const OPEN = true;
 const example = JSON.stringify({
   human_approved: true,
   agent: { name: '（エージェントの名称）', operator: '（提供元）' },
