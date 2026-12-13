@@ -1,12 +1,12 @@
-# quote-intake（AIエージェントからの見積依頼の受付口）
+# quote-intake（AIエージェントからの見積依頼・記帳・質問の受付口）
 
 状態：未デプロイ（2026-12-12 作成）。案内ページは `/agents/`、項目定義は `public/agents/quote-request.schema.json`。
 
 ## 動かすまでに必要なこと
 1. okura-sr.jp が Cloudflare で有効になり、A/AAAA/CNAME が Proxied になっていること（Worker のルートはプロキシ経由でしか動かない）
-2. Notion に受付DBを作る（列名は `src/index.js` の `saveToNotion` と一致させる）。インテグレーションはこのDBだけに権限を絞る
-3. `wrangler secret put NOTION_TOKEN` / `NOTION_DB_ID`、`wrangler deploy`
-4. Cloudflare のレート制限ルールを `/api/quote` に1本入れる
+2. Notion の受付DB「HP受付（AI・フォーム）」は作成済み（2026-12-13）。インテグレーションを作り、このDBだけに接続する
+3. Cloudflare の画面で Worker を作り `src/index.js` を貼り付け、シークレット `NOTION_TOKEN` を登録、ルート `okura-sr.jp/api/*` を追加
+4. Cloudflare のレート制限ルールを `/api/*` に1本入れる
 5. `src/pages/agents.astro` の `OPEN` を `true` にして公開、`/privacy/` に受付口の記載を足す
 
 ## 守ること

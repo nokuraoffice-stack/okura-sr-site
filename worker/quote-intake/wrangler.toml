@@ -2,7 +2,7 @@
 name = "okura-sr-quote-intake"
 main = "src/index.js"
 compatibility_date = "2026-12-01"
-routes = [{ pattern = "okura-sr.jp/api/quote", zone_name = "okura-sr.jp" }]
+routes = [{ pattern = "okura-sr.jp/api/*", zone_name = "okura-sr.jp" }]
 # 秘密情報はリポジトリに書かない。`wrangler secret put` で設定する:
 #   NOTION_TOKEN  … 受付DBだけに権限を絞った Notion インテグレーションのトークン
-#   NOTION_DB_ID  … 受付DB（データソース）のID
+#   （受付DBのIDは src/index.js に記載。秘密情報ではない）

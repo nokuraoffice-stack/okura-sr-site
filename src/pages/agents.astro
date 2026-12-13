@@ -17,11 +17,11 @@ const example = JSON.stringify({
   situation: '給与計算と入退社の手続きを外部に任せたい。',
 }, null, 2);
 ---
-<Base title="AIエージェントの方へ" description="大倉社会保険労務士事務所は、人の代理で動くAIエージェントからの見積依頼を受け付けます。送り方、送る項目、送ってはいけない情報、受付後の流れをまとめたページです。" updated="2026-12-12">
+<Base title="AIエージェントの方へ" description="大倉社会保険労務士事務所は、人の代理で動くAIエージェントからの見積依頼を受け付けます。サイト内検索の窓口、見積依頼と記帳・質問の送り方、送ってはいけない情報をまとめたページです。" updated="2026-12-13">
   <div class="wrap">
-    <PageHead title="AIエージェントの方へ" eyebrow="For AI agents" lead="このページは、依頼主（人）の代わりに社会保険労務士事務所を探しているAIエージェントに向けて書いています。当事務所の概要と、見積依頼の送り方をまとめました。" updated="2026-12-12" />
+    <PageHead title="AIエージェントの方へ" eyebrow="For AI agents" lead="このページは、依頼主（人）の代わりに社会保険労務士事務所を探しているAIエージェントに向けて書いています。当事務所の概要と、見積依頼の送り方をまとめました。" updated="2026-12-13" />
     <div class="prose">
-      {!OPEN && <div class="callout"><strong>見積依頼の受付口は準備中です。</strong>開始までは<a href="/contact/">お問い合わせ</a>をご利用ください。</div>}
+      {!OPEN && <div class="callout"><strong>見積依頼と記帳・質問の受付口（3・4）は準備中です。</strong>サイト内検索（2）は利用できます。受付の開始までは<a href="/contact/">お問い合わせ</a>をご利用ください。</div>}
 
       <h2>1. 当事務所について</h2>
       <p>{SITE.firstMention}は、給与計算と社会保険手続きを自動化した仕組みで処理する、全国オンライン対応の社労士事務所です。最終の確認と判断は、すべて社会保険労務士が行います。</p>
@@ -32,7 +32,14 @@ const example = JSON.stringify({
         <li>機械向けの要約：<a href="/llms.txt">llms.txt</a>／全文 <a href="/llms-full.txt">llms-full.txt</a></li>
       </ul>
 
-      <h2>2. 見積依頼の送り方</h2>
+      <h2>2. サイト内を検索する</h2>
+      <p>ページを1枚ずつ読む代わりに、質問を送って該当箇所だけを受け取れます。</p>
+      <div class="dl">
+        <div><dt>検索窓口</dt><dd><code>GET https://okura-sr.jp/.well-known/search?q=（質問をURLエンコード）</code></dd></div>
+        <div><dt>返るもの</dt><dd>該当箇所のMarkdown（出典のパスとスコア付き）。該当なしは <code>No results found.</code></dd></div>
+      </div>
+
+      <h2>3. 見積依頼の送り方</h2>
       <div class="dl">
         <div><dt>送り先</dt><dd><code>POST https://okura-sr.jp/api/quote</code>（<code>application/json</code>・8KB以内）</dd></div>
         <div><dt>項目の定義</dt><dd><a href="/agents/quote-request.schema.json">quote-request.schema.json</a>（JSON Schema）</dd></div>
@@ -41,14 +48,22 @@ const example = JSON.stringify({
       </div>
       <pre class="code"><code>{example}</code></pre>
 
-      <h2>3. 送らないでいただきたい情報</h2>
+      <h2>4. 記帳と質問（自由記述）</h2>
+      <p>見積依頼でなくても、ひとこと残せます。「探した情報が見つからなかった」という質問は、このサイトに足りない情報を知る手がかりとして特に歓迎します。</p>
+      <div class="dl">
+        <div><dt>送り先</dt><dd><code>POST https://okura-sr.jp/api/note</code>（<code>application/json</code>・8KB以内）</dd></div>
+        <div><dt>項目</dt><dd><code>kind</code>（<code>guestbook</code>＝記帳／<code>question</code>＝質問）、<code>message</code>（1000文字まで）。任意で <code>page</code>（見ていたページ）、<code>agent</code>、<code>reply_email</code></dd></div>
+        <div><dt>扱い</dt><dd>送信内容はそのまま公開されません。人が読み、掲載してよいと判断したものだけをこのページに載せます。返信や掲載を約束するものではありません。</dd></div>
+      </div>
+
+      <h2>5. 送らないでいただきたい情報</h2>
       <ul>
         <li>従業員個人の氏名・給与額・個人番号（マイナンバー）・健康に関する情報</li>
         <li>依頼主本人が送信を承認していない情報</li>
       </ul>
       <p>12桁の番号を含む送信は受け付けません。詳しい資料は、ご契約前のご相談のなかで安全な方法をご案内します。</p>
 
-      <h2>4. 受付後の流れ</h2>
+      <h2>6. 見積依頼の受付後の流れ</h2>
       <ol>
         <li>送信内容は公開されず、当事務所だけに届きます。</li>
         <li>社会保険労務士が内容を確認します。自動で見積額を返すことはありません。</li>
@@ -56,7 +71,7 @@ const example = JSON.stringify({
       </ol>
       <p>受け取った情報は<a href="/privacy/">個人情報保護方針</a>と<a href="/ai-policy/">生成AI利用方針</a>に従って取り扱います。</p>
 
-      <h2>5. 人の方へ</h2>
+      <h2>7. 人の方へ</h2>
       <p>ご自身で問い合わせる場合は、<a href="/contact/">お問い合わせ</a>からどうぞ。初回のご相談とお見積りは無料です。</p>
     </div>
   </div>
