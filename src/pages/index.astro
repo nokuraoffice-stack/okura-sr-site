@@ -7,7 +7,7 @@ import { REASONS, STEPS } from '../data/content';
 
 const services = (await getCollection('services')).sort((a, b) => a.data.order - b.data.order);
 const news = (await getCollection('news', (e) => !e.data.draft))
-  .sort((a, b) => b.data.datePublished.valueOf() - a.data.datePublished.valueOf())
+  .sort((a, b) => b.data.datePublished.valueOf() - a.data.datePublished.valueOf() || b.id.localeCompare(a.id))
   .slice(0, 3);
 const SVC_ICON: Record<string, string> = { procedures: 'send', payroll: 'auto', rules: 'doc', consulting: 'chat', subsidy: 'key', training: 'shield' };
 const fmt = (d: Date) => d.toISOString().slice(0, 10);
