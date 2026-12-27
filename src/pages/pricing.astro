@@ -1,10 +1,7 @@
 ---
 import Base from '../layouts/Base.astro';
 import PageHead from '../components/PageHead.astro';
-const monthly = [
-  ['1〜4名', '20,000円〜'], ['5〜9名', '30,000円〜'], ['10〜19名', '40,000円〜'],
-  ['20〜29名', '50,000円〜'], ['30〜49名', '65,000円〜'], ['50名以上', '別途お見積り'],
-];
+import { MONTHLY_FEES as monthly, MONTHLY_FEES_NOTE } from '../data/pricing';
 const payroll = [
   ['月次給与計算', '10,000円＋1名あたり1,000円'], ['賞与計算', '1回あたり月次と同額'], ['年末調整', '10,000円＋1名あたり1,500円'],
 ];
@@ -16,7 +13,7 @@ const spot = [
   ['助成金申請', '着手金30,000円＋支給額の15〜20%'], ['単発の手続き（1件あたり）', '10,000円〜'], ['労働基準監督署の調査立会い（1回あたり）', '50,000円〜'],
 ];
 const tables = [
-  { id: 'monthly', h: '月額顧問', note: '手続き代行・労務相談無制限・法改正のご案内・算定基礎届・年度更新を含みます。', col: ['従業員数', '月額（目安・税別）'], rows: monthly },
+  { id: 'monthly', h: '月額顧問', note: MONTHLY_FEES_NOTE, col: ['従業員数', '月額（目安・税別）'], rows: monthly },
   { id: 'payroll', h: '給与計算オプション', note: '顧問契約に追加してご依頼いただけます。', col: ['項目', '料金（目安・税別）'], rows: payroll },
   { id: 'setup', h: '初期費用', note: '', col: ['項目', '料金（目安・税別）'], rows: setup },
   { id: 'spot', h: 'スポットのご依頼', note: '顧問契約がなくてもご依頼いただけます。', col: ['項目', '料金（目安・税別）'], rows: spot },
