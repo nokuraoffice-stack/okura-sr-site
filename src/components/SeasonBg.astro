@@ -1,0 +1,19 @@
+---
+// 背景に淡く敷く季節の写真。公開後も月が変われば写真が変わるよう、表示する1枚はブラウザ側で選ぶ。
+import { SEASON_PHOTOS } from '../data/season-photos';
+const photos = SEASON_PHOTOS.map(({ file, months, pos }) => ({ file, months, pos }));
+---
+<div class="season-bg" aria-hidden="true"></div>
+<script is:inline define:vars={{ photos }}>
+  (() => {
+    const now = new Date();
+    const list = photos.filter((p) => p.months.includes(now.getMonth() + 1));
+    const day = Math.floor(Date.UTC(now.getFullYear(), now.getMonth(), now.getDate()) / 86400000);
+    const p = list[day % list.length];
+    const img = document.createElement('img');
+    img.alt = '';
+    img.src = '/images/season/' + p.file;
+    if (p.pos) img.style.objectPosition = p.pos;
+    document.currentScript.previousElementSibling.append(img);
+  })();
+</script>

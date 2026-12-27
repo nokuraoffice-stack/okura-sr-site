@@ -1,0 +1,102 @@
+/* トップページ専用。共通の部品は global.css */
+main { padding-bottom: 0; }
+.h-wrap { max-width: 1120px; margin: 0 auto; padding: 0 24px; }
+.h-wrap p { margin: 0; }
+.h-sub { font-size: .92rem; color: var(--c-muted); }
+.h-sec { padding: clamp(60px, 7vw, 96px) 0; }
+.h-sec.pale { background: #f1f7f8; }
+.h-sec.teal { background: #e3f1f3; }
+.h-sec > .h-wrap:not(.h-two) { display: grid; gap: 36px; }
+.h-sec h2, .h-contact h2 { margin: 0; font-size: clamp(1.56rem, 2.5vw, 2.1rem); line-height: 1.5; }
+.h-wrap > *, .h-two > *, .h-hero-grid > * { min-width: 0; }
+
+/* 背景の季節写真 */
+.season-bg { position: absolute; inset: 0; overflow: hidden; }
+.season-bg img { width: 100%; height: 100%; object-fit: cover; opacity: .36; }
+.season-bg::after { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, rgba(255,255,255,.72), rgba(255,255,255,.5) 45%, rgba(255,255,255,0)), linear-gradient(0deg, #fff 0, rgba(255,255,255,.55) 130px, rgba(255,255,255,0) 330px); }
+
+.h-hero, .h-contact { position: relative; }
+.h-hero > .h-wrap, .h-contact > .h-wrap { position: relative; }
+.h-hero > .h-wrap { padding-top: 36px; padding-bottom: 28px; display: grid; gap: 44px; }
+.h-hero-grid { display: grid; gap: 40px 64px; align-items: center; }
+.h-lead { display: grid; gap: 20px; justify-items: start; }
+.h-lead h1 { margin: 0; font-size: clamp(2.25rem, 4.2vw, 3.5rem); line-height: 1.4; }
+.h-lead .def { font-weight: 500; }
+.h-pipe { margin: 0; background: rgba(255,255,255,.8); border-bottom: 1px solid var(--c-line); }
+.h-pipe figcaption { padding: 14px 20px; font-weight: 600; }
+.h-pipe ol { list-style: none; margin: 0; padding: 0; }
+.h-pipe li { display: flex; align-items: center; gap: 18px; margin: 0; padding: 13px 20px; border-top: 1px solid var(--c-line); }
+.h-pipe li.human { background: #e3f1f3; }
+.h-pipe .who { flex: none; width: 58px; font-size: .88rem; font-weight: 500; color: var(--c-teal-dark); }
+.h-pipe .t, .h-pipe .d { display: block; line-height: 1.6; }
+.h-pipe .t { font-weight: 600; }
+.h-pipe .d { font-size: .88rem; color: var(--c-muted); }
+.h-facts { list-style: none; margin: 0; padding: 0; display: grid; gap: 0 40px; }
+.h-facts li { margin: 0; padding: 16px 0; display: flex; align-items: baseline; gap: 14px; border-top: 1px solid var(--c-ink); }
+.h-facts b { white-space: nowrap; font: 600 1.88rem/1.2 var(--font-mincho); }
+.h-facts span { font-size: .94rem; color: var(--c-muted); }
+
+.h-grid3, .h-two { display: grid; gap: 32px 40px; }
+.h-two { gap: 28px 56px; }
+.h-two.end { align-items: end; gap: 14px 56px; }
+.h-two > div > * + * { margin-top: 14px; }
+.h-item { padding-top: 18px; border-top: 1px solid var(--c-line); }
+.h-item.strong { border-top-color: var(--c-teal-dark); }
+.teal .h-item { border-top-color: #8fb4bb; }
+.h-item h3 { margin: 0 0 8px; font-size: 1.12rem; font-weight: 600; line-height: 1.6; }
+.h-item p { margin: 0; color: var(--c-muted); }
+.h-row { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 8px 32px; }
+.h-name { font: 600 1.62rem/1.5 var(--font-mincho); }
+
+.h-svc { display: grid; gap: 0 56px; border-top: 1px solid var(--c-ink); }
+.svc-link { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 20px 0; border-bottom: 1px solid var(--c-line); color: var(--c-ink); text-decoration: none; }
+.svc-link .t, .svc-link .d { display: block; }
+.svc-link .t { font-size: 1.12rem; font-weight: 600; }
+.svc-link .d { font-size: .94rem; color: var(--c-muted); }
+.svc-link svg { flex: none; color: var(--c-teal-dark); transition: transform .3s; }
+.svc-link:hover svg { transform: translateX(6px); }
+
+.h-table { margin: 0; font-size: 1rem; line-height: 1.7; border-top: 1px solid var(--c-ink); }
+.h-table th, .h-table td { padding: 15px 16px 15px 0; border-top: 0; border-bottom: 1px solid var(--c-line); font-weight: 400; }
+.h-table thead th { background: none; letter-spacing: 0; font-size: .88rem; }
+.h-table tbody th, .h-table .k { font-weight: 600; }
+.h-fee td, .h-fee thead th:last-child { text-align: right; padding-right: 0; font-variant-numeric: tabular-nums; }
+.h-cal .now { display: inline-block; margin-left: 8px; padding: 0 8px; background: var(--c-teal-dark); color: #fff; font-size: .81rem; font-weight: 500; line-height: 1.8; }
+
+.h-steps { list-style: none; margin: 0; padding: 0; display: grid; gap: 24px 20px; }
+.h-steps li { margin: 0; padding-top: 16px; border-top: 2px solid var(--c-line); }
+.h-steps li.free { border-top-color: var(--c-teal-dark); }
+.h-steps b, .h-steps span { display: block; }
+.h-steps b { font-size: 1.06rem; font-weight: 600; }
+.h-steps span { font-size: .94rem; color: var(--c-muted); }
+.h-steps .free span { color: var(--c-teal-dark); }
+
+.h-contact { border-top: 1px solid var(--c-line); }
+.h-contact .season-bg img { opacity: .3; }
+.h-contact .season-bg::after { background: linear-gradient(90deg, rgba(255,255,255,.75), rgba(255,255,255,.5) 55%, rgba(255,255,255,0)); }
+.h-contact > .h-wrap { padding-top: clamp(64px, 8vw, 108px); padding-bottom: clamp(64px, 8vw, 108px); display: grid; gap: 22px; }
+.h-contact p { max-width: 680px; }
+.h-hero .btn, .h-contact .btn { min-height: 50px; padding: 0 26px; font-weight: 500; }
+.h-hero .btn.ghost, .h-contact .btn.ghost { background: #fff; }
+
+@media (max-width: 820px) {
+  .h-cal thead { display: none; }
+  .h-cal tr, .h-cal th, .h-cal td { display: block; }
+  .h-cal tr { padding: 16px 0; border-bottom: 1px solid var(--c-line); }
+  .h-cal th, .h-cal td { border: 0; padding: 2px 0; }
+  .h-cal td[data-l]::before { content: attr(data-l) "："; color: var(--c-muted); }
+}
+@media (min-width: 640px) {
+  .h-grid3 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .h-facts { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .h-steps { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+@media (min-width: 900px) {
+  .h-hero > .h-wrap { padding-top: 80px; }
+  .h-hero-grid, .h-two, .h-svc { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .h-grid3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .h-steps { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+  .h-cal th:nth-child(1) { width: 13%; } .h-cal th:nth-child(2) { width: 31%; } .h-cal th:nth-child(3) { width: 27%; } .h-cal th:nth-child(4) { width: 17%; }
+}
+@media (prefers-reduced-motion: reduce) { .svc-link svg { transition: none; } }
+@media print { .season-bg { display: none; } }

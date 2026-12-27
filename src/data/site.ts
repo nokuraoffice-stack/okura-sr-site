@@ -30,8 +30,10 @@ export const NAV = [
   { href: '/pricing/', label: '料金目安' },
   { href: '/about/', label: '事務所概要' },
   { href: '/news/', label: '労務ニュース' },
-  { href: '/faq/', label: 'よくある質問' },
+  { href: '/#calendar', label: '時期ごとの労務' },
 ] as const;
+// PCのヘッダーには出さず、スマホのメニューとフッターに出すもの
+export const NAV_SUB = [{ href: '/faq/', label: 'よくある質問' }] as const;
 
 // パンくず用ラベル（パスの各セグメント）
 export const CRUMB_LABELS: Record<string, string> = {

@@ -35,7 +35,7 @@ td.addRule('time', { filter: 'time', replacement: (c) => c });
 td.addRule('headingBr', { filter: (n) => n.nodeName === 'BR' && /^H[1-6]$/.test(n.parentNode?.nodeName || ''), replacement: () => '' });
 // カード型リンク（サービス一覧など）は「- [タイトル](URL): 説明」の箇条書きに
 td.addRule('cardlink', {
-  filter: (n) => n.nodeName === 'A' && /\bcard\b/.test(n.getAttribute('class') || ''),
+  filter: (n) => n.nodeName === 'A' && /\b(card|svc-link)\b/.test(n.getAttribute('class') || ''),
   replacement: (_c, node) => {
     const q = (cls) => (node.querySelector(`.${cls}`)?.textContent || '').replace(/\s+/g, ' ').trim();
     let href = node.getAttribute('href');
@@ -46,7 +46,7 @@ td.addRule('cardlink', {
 });
 // サイト内リンクを絶対 URL に（llms-full.txt 単体で読んでも辿れるように）
 td.addRule('abslink', {
-  filter: (n) => n.nodeName === 'A' && n.getAttribute('href') && !/\bcard\b/.test(n.getAttribute('class') || ''),
+  filter: (n) => n.nodeName === 'A' && n.getAttribute('href') && !/\b(card|svc-link)\b/.test(n.getAttribute('class') || ''),
   replacement: (content, node) => {
     let href = node.getAttribute('href');
     const text = content.replace(/\s+/g, ' ').trim();

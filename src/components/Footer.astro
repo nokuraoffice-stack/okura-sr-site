@@ -1,5 +1,5 @@
 ---
-import { SITE, NAV } from '../data/site';
+import { SITE, NAV, NAV_SUB } from '../data/site';
 interface Props { updated: Date }
 const { updated } = Astro.props;
 const fmt = (d: Date) => d.toISOString().slice(0, 10);
@@ -22,7 +22,7 @@ const fmt = (d: Date) => d.toISOString().slice(0, 10);
       </address>
       <nav aria-label="フッターナビゲーション">
         <ul>
-          {NAV.map((n) => <li><a href={n.href}>{n.label}</a></li>)}
+          {[...NAV, ...NAV_SUB].map((n) => <li><a href={n.href}>{n.label}</a></li>)}
           <li><a href="/contact/">お問い合わせ</a></li>
           <li><a href={SITE.partner.url} rel="noopener">{SITE.partner.name}</a></li>
         </ul>
@@ -33,6 +33,7 @@ const fmt = (d: Date) => d.toISOString().slice(0, 10);
       <li><a href="/ai-policy/">生成AI利用方針</a></li>
       <li><a href="/privacy/">個人情報保護方針</a></li>
     </ul>
+    <slot />
     <div class="copy">
       <span>© {SITE.founded}–{new Date().getFullYear()} {SITE.name}</span>
       <span>最終更新 <time datetime={fmt(updated)}>{fmt(updated)}</time></span>

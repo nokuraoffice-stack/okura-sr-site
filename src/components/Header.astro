@@ -1,12 +1,12 @@
 ---
-import { SITE, NAV } from '../data/site';
+import { SITE, NAV, NAV_SUB } from '../data/site';
 const path = Astro.url.pathname;
 ---
 <header class="site-header">
   <div class="wrap">
     <a class="brand" href="/">
       <span class="sq" aria-hidden="true"></span>
-      <span>{SITE.name}<small>KYOTO / REMOTE NATIONWIDE</small></span>
+      <span>{SITE.name}</span>
     </a>
     <nav class="gnav gnav-pc" aria-label="グローバルナビゲーション">
       <ul>
@@ -20,7 +20,7 @@ const path = Astro.url.pathname;
       <summary><span class="bars" aria-hidden="true"></span><span class="menu-label">メニュー</span></summary>
       <nav class="gnav gnav-sp" aria-label="メニュー">
         <ul>
-          {NAV.map((n) => (
+          {[...NAV, ...NAV_SUB].map((n) => (
             <li><a href={n.href} aria-current={path.startsWith(n.href) ? 'page' : undefined}>{n.label}</a></li>
           ))}
         </ul>
