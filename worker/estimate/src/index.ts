@@ -7,7 +7,7 @@ interface Env extends Base {
   CHAT_PER_10MIN: string; CHAT_PER_DAY: string; CHAT_PER_MONTH: string; API_PER_MIN: string;
 }
 
-// 接続元は、元に戻せない形に変えてから数え、期間が過ぎたら消す。
+// 接続元（IPアドレス）は、そのままの形では残さない。変換した値で数え、期間が過ぎたら、変換に使った値（salt）も一緒に消す。
 export class Limits extends DurableObject<Env> {
   private async count(key: string, max: number, ttl: number): Promise<boolean> {
     const now = Date.now();
@@ -38,6 +38,8 @@ export class Limits extends DurableObject<Env> {
     const all = await this.ctx.storage.list<{ until: number }>({ prefix: 't:' });
     const old = [...all].filter(([, v]) => v.until <= Date.now()).map(([k]) => k);
     for (let i = 0; i < old.length; i += 128) await this.ctx.storage.delete(old.slice(i, i + 128));
+    const live = [...all].filter(([k, v]) => v.until > Date.now() && /^t:(api|chat):/.test(k));
+    if (!live.length) await this.ctx.storage.delete('salt');
     if (all.size > old.length) await this.ctx.storage.setAlarm(Date.now() + 10 * 60_000);
   }
 }

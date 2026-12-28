@@ -24,6 +24,10 @@ export const SITE = {
   association: '京都府社会保険労務士会',
 } as const;
 
+// 見積ボットの文章の読み取りに、外部のAIを使うか。false のあいだは、入力文をブラウザの外に送らない。
+// true にするのは、法務の確認と、注意書き・方針の改定のあと（手順は worker/estimate/README.md）
+export const ESTIMATE_AI: boolean = false;
+
 export const NAV = [
   { href: '/services/', label: 'サービス' },
   { href: '/automation/', label: '業務自動化' },

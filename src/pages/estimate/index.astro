@@ -11,7 +11,7 @@ import PageHead from '../../components/PageHead.astro';
         <div class="est-log" id="log" role="log" aria-live="polite" tabindex="0" aria-label="やりとり"></div>
         <div class="est-chips" id="chips" role="group" aria-label="答えの候補"></div>
         <form id="form">
-          <p class="est-notice" id="notice">料金の目安を計算するための窓口です。<strong>会社名、個人のお名前、マイナンバー、健康に関する情報は入力しないでください。</strong>当事務所はこの窓口でこれらの情報をお預かりしません。番号と思われる入力は、AIに送らずその場で破棄します。入力内容は見積の計算のために外部のAIで処理することがあり、当事務所では保存しません。詳しくは<a href="/privacy/">個人情報保護方針</a>をご覧ください。</p>
+          <p class="est-notice" id="notice">料金の目安を計算するための窓口です。<strong>会社名、個人のお名前、マイナンバー、健康に関する情報は入力しないでください。</strong>当事務所はこの窓口でこれらの情報をお預かりしません。入力した文章は、お使いのブラウザの中だけで読み取り、当事務所には送信されません。番号と思われる入力は、その場で破棄します。詳しくは<a href="/privacy/">個人情報保護方針</a>をご覧ください。</p>
           <label for="msg">頼みたいこと</label>
           <textarea id="msg" rows="2" maxlength="500" aria-describedby="notice" placeholder="例：社員8人とパート4人。顧問と給与計算を頼みたい" autocomplete="off"></textarea>
           <div class="btn-row">
@@ -71,6 +71,7 @@ import PageHead from '../../components/PageHead.astro';
 </style>
 <script>
   import { TIMING_LABEL, clean, compute, hasMyNumber, hasService, merge, nextQuestion, parse, toQuery, yen } from '../../lib/estimate';
+  import { ESTIMATE_AI } from '../../data/site';
   import type { Draft, Question, Reading, Total } from '../../lib/estimate';
 
   const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
@@ -118,6 +119,7 @@ import PageHead from '../../components/PageHead.astro';
     render();
     const got = Object.keys(r.patch).length > 0;
     if (r.topic === 'price_fixed') return ask(nextQuestion(d), '金額は公開している料金表から計算しているため、ここでは変えられません。ご予算に合わせた範囲は、無料のご相談でお話しできます。');
+    if (r.topic === 'employees_range') return ask('employees', '人数に幅があるようです。計算に使う人数を、1つに決めて教えてください。');
     if (r.topic === 'rules_kind') return ask('rules_kind');
     if (r.topic === 'other' && !got) return ask(nextQuestion(d), '条件を読み取れませんでした。人数や頼みたいことを、短い文で書いてみてください。');
     ask(nextQuestion(d), d.employees && r.patch.employees ? `従業員${d.employees}名として計算します。` : '');
@@ -150,6 +152,7 @@ import PageHead from '../../components/PageHead.astro';
   }
 
   async function read(text: string): Promise<Reading | 'discarded'> {
+    if (!ESTIMATE_AI) return parse(text, last, d);
     try {
       const res = await fetch('/api/estimate-chat', {
         method: 'POST', headers: { 'content-type': 'application/json' }, signal: AbortSignal.timeout(15000),

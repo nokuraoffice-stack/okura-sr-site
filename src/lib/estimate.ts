@@ -207,7 +207,7 @@ export function hasMyNumber(s: string): boolean {
 
 // ---------- 発言の読み取り（簡易モード。AIを使わない） ----------
 export type Question = 'employees' | 'services' | 'payroll' | 'bonus' | 'year_end' | 'rules_kind' | 'done';
-export type Topic = 'none' | 'rules_kind' | 'price_fixed' | 'other';
+export type Topic = 'none' | 'employees_range' | 'rules_kind' | 'price_fixed' | 'other';
 export interface Reading { patch: Draft; topic: Topic }
 
 function kanjiNumber(s: string): number {
@@ -225,18 +225,29 @@ const flag = (t: string, w: string): number | undefined => (has(t, `(?:${w})${NO
 
 export function parse(text: string, last: Question = 'services', now: Draft = {}): Reading {
   const t = text.normalize('NFKC').replace(/[\s,]/g, '')
-    .replace(/[〇一二三四五六七八九十百]+(?=人|名|回|本|件)/g, (m) => String(kanjiNumber(m)));
+    .replace(/[〇一二三四五六七八九十百]+(?=人|名|回|本|件)/g, (m) => String(kanjiNumber(m)))
+    // 依頼ではない言葉（使っているソフト、ほかの顧問の先生）は読まない
+    .replace(/(?:給与|給料)(?:計算)?(?:ソフト|システム|アプリ)/g, 'ソフト').replace(/顧問の?(?:社労士|社会保険労務士|税理士|弁護士|会計士)/g, '先生');
   const patch: Draft = {};
   let topic: Topic = 'none';
 
-  // 人数。「うち〜」は内数なので足さない。「合計」があればそれを使う。区分ごとの人数は足す
-  const outer = t.replace(/(?:その)?うち[^。]*/g, '');
+  // 人数。人数のあとの「うち〜」と「〜を含む」は内数なので足さない。「合計」があればそれを使う。区分ごとの人数は足す
+  const MOVE = /(\d{1,4})(?:人|名)(?:ほど|くらい|ぐらい)?(?:が|を|の|に)?(増|減|追加|入社|採用|入る|入り|退社|退職|辞め|やめ)[^。、]*/g;
+  const outer = t
+    .replace(/(?<=\d(?:人|名)(?:です|いて|います|で|の|[。、(])*)(?:その|この)?うち[^。]*/g, '')
+    .replace(/[^\d。、人名]{0,8}\d{1,4}(?:人|名)(?:を|も)?(?:含|込)[むめみ](?:て)?/g, '')
+    .replace(MOVE, '');
+  // 「2人増えた」は今の人数に足し引きする。これから入る人・辞める人の人数は、総数として読まない
+  const change = [...t.matchAll(MOVE)].filter((m) => /[増減]|追加/.test(m[2])).reduce((a, m) => a + (m[2] === '減' ? -1 : 1) * Number(m[1]), 0);
+  const range = /\d{1,4}(?:人|名)?(?:〜|~|から|-|–|—|ー|−)\d{1,4}(?:人|名)/.test(outer);
   const sum = outer.match(/(?:合計|全部で|全員で|あわせて|合わせて|計)(\d{1,4})(?:人|名)/);
   const all = [...outer.matchAll(/(役員|取締役|代表|社長|正社員|契約社員|派遣社員|社員|従業員|スタッフ|パート|アルバイト|バイト|嘱託)?(?:さん|の方)?(?:が|は|を|:)?(\d{1,4})(?:人|名)/g)];
-  if (sum) patch.employees = Number(sum[1]);
+  if (range) topic = 'employees_range'; // 幅があるときは決めずに聞き返す
+  else if (sum) patch.employees = Number(sum[1]);
   else if (all.length > 1 && all.every((m) => m[1])) patch.employees = all.reduce((a, m) => a + Number(m[2]), 0);
   else if (all.length) patch.employees = Number(all[0][2]);
   else if (last === 'employees' && /^\d{1,4}(?:です)?[。.]?$/.test(t)) patch.employees = parseInt(t, 10);
+  else if (change && now.employees) patch.employees = now.employees + change;
 
   // 依頼内容
   const advisory = flag(t, '顧問|手続き代行|労務相談');
