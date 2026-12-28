@@ -23,6 +23,19 @@ const issues = [
   { t: '紙とハンコが多すぎる', d: '毎回同じ情報を書き写し、押印と郵送のために時間を取られている。' },
   { t: '助成金を取りこぼしている', d: '使える制度があるらしいが、調べる時間も申請する余裕もない。' },
 ];
+// 画面上部に残るタブ。ページ内の並び順と同じにする
+const tabs = [
+  { id: 'issues', t: 'お悩み' },
+  { id: 'reasons', t: '選ばれる理由' },
+  { id: 'services', t: 'サービス' },
+  { id: 'calendar', t: '時期ごとの労務' },
+  { id: 'flow', t: '流れ' },
+  { id: 'automation', t: '仕組み' },
+  { id: 'about', t: '事務所概要' },
+  { id: 'price', t: '料金目安' },
+  { id: 'news', t: 'ニュース' },
+  { id: 'contact', t: 'お問い合わせ' },
+];
 // ヒーローの工程図。内容は下の「自動化された仕組み」と同じ事実だけを使う（数値は書かない）。
 const pipe = [
   { t: 'データを受け取る', d: '勤怠データ・入退社情報', who: '御社' },
@@ -38,6 +51,10 @@ const pipe = [
   updated="2026-12-27"
   showCta={false}
 >
+  <nav class="h-tabs" aria-label="このページの項目">
+    <ul>{tabs.map((x) => <li><a href={`#${x.id}`}>{x.t}</a></li>)}</ul>
+  </nav>
+
   <section class="h-hero">
     <SeasonBg />
     <div class="h-wrap">
@@ -72,7 +89,7 @@ const pipe = [
     </div>
   </section>
 
-  <section class="h-sec" aria-labelledby="h-issues">
+  <section class="h-sec" id="issues" aria-labelledby="h-issues">
     <div class="h-wrap">
       <h2 id="h-issues">こんなお悩みはありませんか</h2>
       <div class="h-grid3">
@@ -82,7 +99,7 @@ const pipe = [
     </div>
   </section>
 
-  <section class="h-sec pale" aria-labelledby="h-reasons">
+  <section class="h-sec pale" id="reasons" aria-labelledby="h-reasons">
     <div class="h-wrap">
       <h2 id="h-reasons">選ばれる3つの理由</h2>
       <div class="h-grid3">
@@ -91,7 +108,7 @@ const pipe = [
     </div>
   </section>
 
-  <section class="h-sec" aria-labelledby="h-services">
+  <section class="h-sec" id="services" aria-labelledby="h-services">
     <div class="h-wrap">
       <h2 id="h-services">お引き受けできること</h2>
       <div class="h-svc">
@@ -126,6 +143,7 @@ const pipe = [
           ))}
         </tbody>
       </table>
+      <button type="button" class="btn ghost h-more" aria-expanded="false" hidden>すべての時期を見る</button>
       <div class="h-two qa">
         {CALENDAR_QA.map((x) => <div class="h-item"><h3>{x.q}</h3><p>{x.a}</p></div>)}
       </div>
@@ -133,7 +151,7 @@ const pipe = [
     </div>
   </section>
 
-  <section class="h-sec" aria-labelledby="h-flow">
+  <section class="h-sec" id="flow" aria-labelledby="h-flow">
     <div class="h-wrap">
       <div class="h-row"><h2 id="h-flow">ご支援の流れ</h2><p class="h-sub">初回のご相談（60分まで）とお見積りは無料</p></div>
       <ol class="h-steps">
@@ -142,7 +160,7 @@ const pipe = [
     </div>
   </section>
 
-  <section class="h-sec teal" aria-labelledby="h-auto">
+  <section class="h-sec teal" id="automation" aria-labelledby="h-auto">
     <div class="h-wrap">
       <h2 id="h-auto">自動化された仕組み</h2>
       <div class="h-grid3">
@@ -154,7 +172,7 @@ const pipe = [
     </div>
   </section>
 
-  <section class="h-sec" aria-labelledby="h-about">
+  <section class="h-sec" id="about" aria-labelledby="h-about">
     <div class="h-wrap">
       <h2 id="h-about">事務所概要・代表プロフィール</h2>
       <div class="h-two">
@@ -176,7 +194,7 @@ const pipe = [
     </div>
   </section>
 
-  <section class="h-sec pale" aria-labelledby="h-price">
+  <section class="h-sec pale" id="price" aria-labelledby="h-price">
     <div class="h-wrap h-two">
       <div>
         <h2 id="h-price">料金目安</h2>
@@ -190,7 +208,7 @@ const pipe = [
     </div>
   </section>
 
-  <section class="h-sec" aria-labelledby="h-news">
+  <section class="h-sec" id="news" aria-labelledby="h-news">
     <div class="h-wrap">
       <div class="h-row"><h2 id="h-news">労務ニュース</h2><a href="/news/">一覧を見る</a></div>
       <ul class="news-list">
@@ -201,7 +219,7 @@ const pipe = [
     </div>
   </section>
 
-  <section class="h-contact" aria-labelledby="h-contact">
+  <section class="h-contact" id="contact" aria-labelledby="h-contact">
     <SeasonBg />
     <div class="h-wrap">
       <h2 id="h-contact">お問い合わせ</h2>
@@ -217,12 +235,48 @@ const pipe = [
   <p class="foot-credit" slot="footer-note">背景写真：{credits.map((p, i) => <>{i > 0 && '、'}<a href={p.credit!.url} rel="noopener">{p.place}（{p.credit!.by}）</a> <a href={p.credit!.licenseUrl} rel="license noopener">{p.credit!.license}</a></>)}。淡く加工して使用。</p>
 </Base>
 <script is:inline>
-  // 「時期ごとの労務」の今月の行に印を付ける
-  document.querySelectorAll('.h-cal tr[data-months]').forEach((tr) => {
-    if (!tr.dataset.months.split(',').includes(String(new Date().getMonth() + 1))) return;
-    const b = document.createElement('span');
-    b.className = 'now';
-    b.textContent = '今月';
-    tr.querySelector('th').append(b);
-  });
+  (() => {
+    const month = new Date().getMonth() + 1;
+
+    // 「時期ごとの労務」: 今月の行に印を付け、スマホでは今月と来月の行だけを先に見せる
+    const cal = document.querySelector('.h-cal');
+    cal.querySelectorAll('tr[data-months]').forEach((tr) => {
+      const months = tr.dataset.months.split(',').map(Number);
+      if (months.includes(month)) {
+        const b = document.createElement('span');
+        b.className = 'now';
+        b.textContent = '今月';
+        tr.querySelector('th').append(b);
+      } else if (!months.includes((month % 12) + 1)) tr.classList.add('later');
+    });
+    const more = document.querySelector('.h-more');
+    more.hidden = false;
+    cal.classList.add('short');
+    more.addEventListener('click', () => {
+      const short = cal.classList.toggle('short');
+      more.setAttribute('aria-expanded', String(!short));
+      more.textContent = short ? 'すべての時期を見る' : '今月と来月だけにする';
+      if (short) document.getElementById('calendar').scrollIntoView();
+    });
+
+    // タブ: いま見ている項目に印を付け、横に隠れていれば見える位置まで送る
+    const list = document.querySelector('.h-tabs ul');
+    const links = [...list.querySelectorAll('a')];
+    const targets = links.map((a) => document.getElementById(a.hash.slice(1)));
+    let current = -1;
+    const update = () => {
+      const line = list.offsetHeight + 80;
+      let i = targets.findLastIndex((t) => t.getBoundingClientRect().top <= line);
+      if (innerHeight + scrollY >= document.documentElement.scrollHeight - 2) i = links.length - 1;
+      if (i === current) return;
+      links[current]?.removeAttribute('aria-current');
+      current = i;
+      links[i]?.setAttribute('aria-current', 'true');
+      const a = links[Math.max(i, 0)];
+      list.scrollTo({ left: a.offsetLeft - (list.clientWidth - a.offsetWidth) / 2 });
+    };
+    addEventListener('scroll', update, { passive: true });
+    addEventListener('resize', update);
+    update();
+  })();
 </script>

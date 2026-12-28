@@ -27,7 +27,7 @@ async function walk(dir) {
 // ---- 2. HTML → Markdown ----
 const td = new TurndownService({ headingStyle: 'atx', bulletListMarker: '-', codeBlockStyle: 'fenced', emDelimiter: '*' });
 td.use(gfm);
-td.remove(['script', 'style', 'svg', 'iframe', 'noscript']);
+td.remove(['script', 'style', 'svg', 'iframe', 'noscript', 'nav', 'button']);
 td.addRule('dt', { filter: 'dt', replacement: (c) => `\n**${c.trim()}**: ` });
 td.addRule('dd', { filter: 'dd', replacement: (c) => `${c.trim()}\n` });
 td.addRule('time', { filter: 'time', replacement: (c) => c });
