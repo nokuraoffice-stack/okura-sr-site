@@ -33,7 +33,7 @@ export const NAV = [
   { href: '/#calendar', label: '時期ごとの労務' },
 ] as const;
 // PCのヘッダーには出さず、スマホのメニューとフッターに出すもの
-export const NAV_SUB = [{ href: '/faq/', label: 'よくある質問' }] as const;
+export const NAV_SUB = [{ href: '/faq/', label: 'よくある質問' }, { href: '/estimate/', label: '料金目安の計算' }] as const;
 
 // パンくず用ラベル（パスの各セグメント）
 export const CRUMB_LABELS: Record<string, string> = {
@@ -50,6 +50,8 @@ export const CRUMB_LABELS: Record<string, string> = {
   about: '事務所概要',
   faq: 'よくある質問',
   pricing: '料金目安',
+  estimate: '料金目安の計算',
+  sheet: '概算お見積書',
   news: '労務ニュース',
   contact: 'お問い合わせ',
   privacy: '個人情報保護方針',

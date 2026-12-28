@@ -1,19 +1,13 @@
 ---
 import Base from '../layouts/Base.astro';
 import PageHead from '../components/PageHead.astro';
-import { MONTHLY_FEES as monthly, MONTHLY_FEES_NOTE } from '../data/pricing';
-const payroll = [
-  ['月次給与計算', '10,000円＋1名あたり1,000円'], ['賞与計算', '1回あたり月次と同額'], ['年末調整', '10,000円＋1名あたり1,500円'],
-];
-const setup = [
-  ['初期セットアップ（顧問契約）', '顧問料1か月分'], ['給与計算の初期設定・自動化構築', '50,000円〜'],
-];
-const spot = [
-  ['就業規則 新規作成', '200,000円〜'], ['就業規則 改定', '50,000円〜'], ['諸規程（1本あたり）', '50,000円〜'],
-  ['助成金申請', '着手金30,000円＋支給額の15〜20%'], ['単発の手続き（1件あたり）', '10,000円〜'], ['労働基準監督署の調査立会い（1回あたり）', '50,000円〜'],
-];
+import { compute, yen } from '../lib/estimate';
+import { MONTHLY_FEES as monthly, MONTHLY_FEES_NOTE, EMPLOYEES_NOTE, PAYROLL_FEES as payroll, SETUP_FEES as setup, SPOT_FEES as spot } from '../data/pricing';
+const t = compute({ employees: 12, advisory: 1, payroll: 1, bonus: 2, year_end: 1 }).totals;
+const show = (x: typeof t.monthly) => yen(x!.amount, x!.from);
+const ex = { monthly: show(t.monthly), initial: show(t.initialAndSpot), firstYear: show(t.firstYear) };
 const tables = [
-  { id: 'monthly', h: '月額顧問', note: MONTHLY_FEES_NOTE, col: ['従業員数', '月額（目安・税別）'], rows: monthly },
+  { id: 'monthly', h: '月額顧問', note: `${MONTHLY_FEES_NOTE}${EMPLOYEES_NOTE}`, col: ['従業員数', '月額（目安・税別）'], rows: monthly },
   { id: 'payroll', h: '給与計算オプション', note: '顧問契約に追加してご依頼いただけます。', col: ['項目', '料金（目安・税別）'], rows: payroll },
   { id: 'setup', h: '初期費用', note: '', col: ['項目', '料金（目安・税別）'], rows: setup },
   { id: 'spot', h: 'スポットのご依頼', note: '顧問契約がなくてもご依頼いただけます。', col: ['項目', '料金（目安・税別）'], rows: spot },
@@ -28,10 +22,11 @@ const ld = [{
   })),
 }];
 ---
-<Base title="料金目安" description="大倉社会保険労務士事務所の料金目安（税別）。月額顧問は従業員1〜4名で20,000円〜。給与計算オプション、初期費用、就業規則・助成金などスポットのご依頼の目安を掲載しています。" updated="2026-11-07" ld={ld}>
+<Base title="料金目安" description="大倉社会保険労務士事務所の料金目安（税別）。月額顧問は従業員1〜4名で20,000円〜。給与計算オプション、初期費用、就業規則・助成金などスポットのご依頼の目安を掲載しています。" updated="2026-12-28" ld={ld}>
   <div class="wrap">
-    <PageHead title="料金目安" eyebrow="Pricing" lead="掲載の金額はすべて「目安」「税別」です。実際の料金は、従業員数・業務の範囲・ご依頼内容をうかがったうえで、お見積りします。" updated="2026-11-07" />
+    <PageHead title="料金目安" eyebrow="Pricing" lead="掲載の金額はすべて「目安」「税別」です。実際の料金は、従業員数・業務の範囲・ご依頼内容をうかがったうえで、お見積りします。" updated="2026-12-28" />
     <div class="callout"><strong>すべて目安・税別の金額です。</strong> 初回のご相談（60分まで）とお見積りは無料です。正式な料金はお見積書でご提示します。</div>
+    <p><a class="btn" href="/estimate/">条件を入れて目安を計算する</a></p>
     {tables.map((t) => (
       <section class="section" aria-labelledby={`h-${t.id}`}>
         <h2 id={`h-${t.id}`} style="margin-top:0">{t.h} <span class="badge">目安・税別</span></h2>
@@ -44,6 +39,19 @@ const ld = [{
         </div>
       </section>
     ))}
+    <section class="section" aria-labelledby="h-calc">
+      <h2 id="h-calc" style="margin-top:0">目安の計算のしかた <span class="badge">目安・税別</span></h2>
+      <div class="prose">
+        <ul>
+          <li>毎月の目安 ＝ 月額顧問 ＋ 月次給与計算</li>
+          <li>年ごとの目安 ＝ 賞与計算（月次給与計算と同額 × 年間の回数） ＋ 年末調整</li>
+          <li>初期の目安 ＝ 顧問料1か月分 ＋ 給与計算の初期設定・自動化構築</li>
+          <li>初年度の目安 ＝ 毎月の目安 × 12か月 ＋ 年ごとの目安 ＋ 初期の目安 ＋ スポットの目安</li>
+        </ul>
+        <p>例：12名の会社が、顧問、給与計算、年2回の賞与計算、年末調整を頼む場合の目安（税別）は、毎月{ex.monthly}、初期{ex.initial}、初年度{ex.firstYear}です。</p>
+        <p>50名以上、給与計算だけのご依頼、教育研修、人事制度の設計は、別途お見積りします。同じ計算は、人の方は<a href="/estimate/">料金目安の計算</a>、AIエージェントは<a href="/agents/#estimate">概算見積の窓口</a>でもできます。</p>
+      </div>
+    </section>
     <p class="note">※ 金額はいずれも目安（税別）です。消費税は別途申し受けます。業務量や難易度により増減する場合があります。</p>
   </div>
 </Base>

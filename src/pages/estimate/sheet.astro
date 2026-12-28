@@ -1,0 +1,159 @@
+---
+import Base from '../../layouts/Base.astro';
+import { SITE } from '../../data/site';
+---
+<Base title="概算お見積書" description="料金目安の計算結果を、A4のお見積書の形で表示するページです。PDFで保存できます。" updated="2026-12-28" showCta={false} noindex>
+  <div class="wrap">
+    <div id="error" class="callout" hidden>
+      <p><strong>条件を読み取れませんでした。</strong></p>
+      <ul id="errors"></ul>
+      <p><a href="/estimate/">料金目安の計算</a>から、条件を入れてください。</p>
+    </div>
+    <noscript><p class="callout">このページの表示にはJavaScriptが必要です。<a href="/pricing/">料金目安</a>をご覧ください。</p></noscript>
+    <div id="view" hidden>
+      <form class="sheet-form" id="form" autocomplete="off">
+        <div><label for="company">会社名</label><input id="company" maxlength="40" /></div>
+        <div><label for="person">ご担当者名</label><input id="person" maxlength="20" /></div>
+        <div class="wide"><label for="memo">備考</label><input id="memo" maxlength="80" /></div>
+        <p class="note wide">入力した内容は、このブラウザの中だけで使います。当事務所には送信されず、URLにも入りません。</p>
+        <div class="btn-row wide"><button class="btn" type="button" id="print">PDFで保存</button><a class="btn ghost" id="back" href="/estimate/">条件を入れ直す</a></div>
+        <p class="note wide">印刷の画面が開きます。送信先（プリンター）で「PDFに保存」を選んでください。</p>
+      </form>
+      <article class="sheet" id="sheet">
+        <header class="s-head">
+          <h1>概算お見積書</h1>
+          <dl><div><dt>発行日</dt><dd id="issued"></dd></div><div><dt>有効期限</dt><dd id="until"></dd></div></dl>
+        </header>
+        <div class="s-parties">
+          <div>
+            <p class="s-to"><span id="to">　　　　　　　　　　</span> 御中</p>
+            <p>件名：<span id="subject"></span></p>
+            <p id="cond"></p>
+          </div>
+          <address>
+            <b>{SITE.name}</b><br />
+            代表 {SITE.representative}（{SITE.jobTitle}）<br />
+            {SITE.addressFull}<br />
+            電話 {SITE.tel}（{SITE.telNote}）<br />
+            メール {SITE.email}
+          </address>
+        </div>
+        <p class="s-caution">自動計算による概算であり、契約の申込みや正式な見積ではありません。</p>
+        <table class="s-table">
+          <thead><tr><th scope="col">項目</th><th scope="col">時期</th><th scope="col">計算の根拠</th><th scope="col" class="n">金額（税別）</th></tr></thead>
+          <tbody id="items"></tbody>
+        </table>
+        <table class="s-table s-total">
+          <thead><tr><th scope="col">合計</th><th scope="col" class="n">税別</th><th scope="col" class="n">消費税（10%）</th><th scope="col" class="n">税込</th></tr></thead>
+          <tbody id="totals"></tbody>
+        </table>
+        <div class="s-notes"><p id="included"></p><ul id="notes"></ul></div>
+        <table class="s-inner">
+          <tbody><tr><th scope="row">ご担当者</th><td id="who"></td><th scope="row" rowspan="2">承認</th><td rowspan="2" class="stamp"></td><td rowspan="2" class="stamp"></td><td rowspan="2" class="stamp"></td></tr>
+          <tr><th scope="row">備考</th><td id="remark"></td></tr></tbody>
+        </table>
+      </article>
+    </div>
+  </div>
+</Base>
+<style is:global>
+  .sheet-form { display: grid; gap: 12px 20px; margin: 1.6rem 0; }
+  .sheet-form label { display: block; font-size: .88rem; font-weight: 600; }
+  .sheet-form input { width: 100%; font: inherit; min-height: 46px; padding: 6px 12px; border: 1px solid #7C8892; border-radius: 0; }
+  .sheet-form p { margin: 0; }
+  .sheet-form .btn { font-family: inherit; min-height: 46px; cursor: pointer; }
+  .sheet { border: 1px solid var(--c-line); padding: 20px 16px; font-size: .88rem; line-height: 1.6; }
+  .sheet p { margin: 0 0 .3em; }
+  .s-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: end; gap: 8px 24px; border-bottom: 2px solid var(--c-ink); padding-bottom: 8px; margin-bottom: 14px; }
+  .s-head h1 { margin: 0; font-size: 1.6rem; }
+  .s-head dl { margin: 0; }
+  .s-head dl div { display: flex; gap: 1em; }
+  .s-head dt { width: 5em; }
+  .s-head dd { margin: 0; }
+  .s-parties { display: grid; gap: 14px 24px; margin-bottom: 12px; }
+  .s-parties address { font-style: normal; }
+  .s-to { font-size: 1.1rem; font-weight: 600; border-bottom: 1px solid var(--c-ink); }
+  .sheet .s-caution { border: 1px solid var(--c-ink); padding: 4px 10px; font-weight: 600; margin-bottom: 12px; }
+  .s-table, .s-inner { font-size: inherit; margin: 0 0 12px; }
+  .s-table th, .s-table td, .s-inner th, .s-inner td { border: 1px solid #8A949C; padding: 4px 8px; }
+  .s-table thead th { background: #EEF1F2; color: var(--c-ink); letter-spacing: 0; border-top: 1px solid #8A949C; }
+  .s-table .n { text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
+  .s-total tbody tr:last-child { font-weight: 700; }
+  .s-notes { font-size: .92em; }
+  .s-notes ul { margin: 0 0 12px; }
+  .s-notes li + li { margin-top: 0; }
+  .s-inner th { background: #EEF1F2; white-space: nowrap; width: 5.5em; font-weight: 600; }
+  .s-inner .stamp { width: 4.6em; height: 4.6em; }
+  @media (max-width: 639px) {
+    .s-table thead th:nth-child(3), .s-table:not(.s-total) td:nth-child(3) { font-size: .92em; }
+    .sheet { font-size: .78rem; padding: 16px 10px; }
+    .s-table th, .s-table td, .s-inner th, .s-inner td { padding: 4px; }
+    .s-inner .stamp { width: 3em; }
+    .s-inner th { width: auto; }
+  }
+  @media (min-width: 640px) {
+    .sheet-form, .s-parties { grid-template-columns: 1fr 1fr; }
+    .sheet-form .wide { grid-column: 1 / -1; }
+    .sheet { padding: 32px; }
+  }
+  @media print {
+    @page { size: A4 portrait; margin: 12mm; }
+    .site-header, .site-footer, .crumbs, .skip, .sheet-form, #error { display: none !important; }
+    main { padding: 0; }
+    .wrap { max-width: none; padding: 0; }
+    .sheet { border: 0; padding: 0; font-size: 10pt; line-height: 1.45; }
+    .s-table th, .s-table td { padding: 3px 7px; }
+    .sheet.dense .s-table th, .sheet.dense .s-table td { padding: 0 7px; }
+    .sheet.dense .s-parties, .sheet.dense .s-head, .sheet.dense .s-table, .sheet.dense .s-caution, .sheet.dense .s-notes ul { margin-bottom: 6px; }
+    .sheet.dense .s-inner { margin: 0; }
+    .s-parties { grid-template-columns: 1fr 1fr; }
+    .s-table thead th, .s-inner th { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    .s-table tr, .s-inner { break-inside: avoid; }
+  }
+</style>
+<script>
+  import { ESTIMATE_VALID_DAYS, MONTHLY_FEES_NOTE } from '../../data/pricing';
+  import { TIMING_LABEL, compute, fromQuery, yen } from '../../lib/estimate';
+  import type { Total } from '../../lib/estimate';
+
+  const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
+  const el = (tag: string, text: string, cls = '') => { const e = document.createElement(tag); e.textContent = text; if (cls) e.className = cls; return e; };
+  const row = (...cells: HTMLElement[]) => { const tr = document.createElement('tr'); tr.append(...cells); return tr; };
+  const { params, errors } = fromQuery(new URLSearchParams(location.search));
+
+  if (errors.length) {
+    $('error').hidden = false;
+    $('errors').replaceChildren(...errors.map((x) => el('li', x)));
+  } else {
+    const e = compute(params);
+    const day = (plus: number) => new Intl.DateTimeFormat('ja-JP', { timeZone: 'Asia/Tokyo', year: 'numeric', month: 'long', day: 'numeric' }).format(new Date(Date.now() + plus * 86400000));
+    $('issued').textContent = day(0);
+    $('until').textContent = day(ESTIMATE_VALID_DAYS);
+    const kinds = [
+      (params.advisory || params.payroll || params.bonus || params.year_end) && (params.advisory ? (params.payroll ? '労務顧問・給与計算' : '労務顧問') : '給与計算'),
+      (params.rules_new || params.rules_revise || params.regulations) && '就業規則・諸規程', params.subsidy && '助成金申請',
+      params.procedures && '社会保険等の手続き', params.inspection && '調査立会い', params.training && '教育研修', params.hr_system && '人事制度の設計',
+    ].filter(Boolean);
+    $('subject').textContent = `${kinds.join('、')}の件`;
+    $('cond').textContent = params.employees ? `条件：従業員${params.employees}名（給与計算を行う役員・パートを含む）` : '';
+    $('items').replaceChildren(
+      ...e.items.map((i) => row(el('td', i.label), el('td', TIMING_LABEL[i.timing]), el('td', i.basis), el('td', yen(i.amount, i.from), 'n'))),
+      ...e.separate.map((s) => row(el('td', s.label), el('td', '—'), el('td', s.reason), el('td', '別途お見積り', 'n'))),
+    );
+    $('sheet').classList.toggle('dense', e.items.length + e.separate.length > 10);
+    const totals: [string, Total | null][] = [['毎月', e.totals.monthly], ['初期・スポット', e.totals.initialAndSpot], ['初年度', e.totals.firstYear]];
+    const lines = totals.filter((x): x is [string, Total] => !!x[1]);
+    $('totals').replaceChildren(...lines.map(([k, t]) => row(el('td', k), el('td', yen(t.amount, t.from), 'n'), el('td', yen(t.tax, t.from), 'n'), el('td', yen(t.withTax, t.from), 'n'))));
+    if (!lines.length) $('totals').closest('table')!.hidden = true;
+    $('included').textContent = params.advisory ? `月額顧問に含まれる業務：${MONTHLY_FEES_NOTE}` : '';
+    $('notes').replaceChildren(...e.notes.slice(1).map((n) => el('li', n)), el('li', '正式な料金は、業務の範囲とご依頼内容をうかがったうえで、お見積書でご提示します。初回のご相談（60分まで）とお見積りは無料です。'));
+    const bind = (from: string, to: string, blank = '') => $<HTMLInputElement>(from).addEventListener('input', (ev) => { $(to).textContent = (ev.target as HTMLInputElement).value.trim() || blank; });
+    bind('company', 'to', '　　　　　　　　　　');
+    bind('person', 'who');
+    bind('memo', 'remark');
+    $('form').addEventListener('submit', (ev) => ev.preventDefault());
+    $('print').addEventListener('click', () => window.print());
+    document.title = `概算お見積書_${new Intl.DateTimeFormat('sv-SE', { timeZone: 'Asia/Tokyo' }).format(new Date())}_大倉社会保険労務士事務所`;
+    $('view').hidden = false;
+  }
+</script>

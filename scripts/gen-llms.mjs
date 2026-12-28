@@ -91,7 +91,7 @@ for (const file of files) {
 }
 
 // ---- 3. llms.txt / llms-full.txt ----
-const order = ['/', '/services/', '/automation/', '/pricing/', '/about/', '/faq/', '/agents/', '/ai-policy/', '/news/', '/contact/', '/privacy/'];
+const order = ['/', '/services/', '/automation/', '/pricing/', '/estimate/', '/about/', '/faq/', '/agents/', '/ai-policy/', '/news/', '/contact/', '/privacy/'];
 const rank = (p) => { const i = order.indexOf(p); return i === -1 ? order.length : i; };
 pages.sort((a, b) => rank(a.path) - rank(b.path) || a.path.localeCompare(b.path));
 
@@ -112,6 +112,7 @@ const summary = [
   '- 電話: 075-211-6000（京都太陽合同事務所 代表）',
   '- メール: noriaki@okura-sr.jp',
   '- 料金は目安・税別で /pricing/ に掲載',
+  '- 概算見積の計算（登録不要・GET）: https://okura-sr.jp/api/estimate?employees=12&advisory=1&payroll=1&bonus=2&year_end=1 （12名、顧問、給与計算、賞与年2回、年末調整の例。引数の説明は /agents/ 、定義は https://okura-sr.jp/agents/estimate.openapi.json ）。返る金額は目安・税別で、正式な見積ではない',
   '',
   '',
 ].join('\n');

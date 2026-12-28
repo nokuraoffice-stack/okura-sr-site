@@ -2,3 +2,6 @@ node_modules/
 dist/
 .astro/
 .DS_Store
+
+# wrangler のローカル試験の作業ファイル
+.wrangler/
