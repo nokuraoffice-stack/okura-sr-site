@@ -15,8 +15,9 @@
 1. Workers & Pages で、このリポジトリを読み込んでWorkerを作る。名前は `okura-sr-estimate`
 2. ルートディレクトリはリポジトリの一番上のまま。ビルドコマンドは空
 3. デプロイコマンド：`npx wrangler@4 deploy -c worker/estimate/wrangler.toml`
+4. 本番ブランチは、マージ前なので `claude/estimate-bot` を選ぶ。マージしたら `main` に変える
 
-方法B：PCから、リポジトリの一番上で同じコマンドを実行する。料金を直すたびに実行し直す
+方法B：PCから、リポジトリの一番上（マージ前は `claude/estimate-bot` ブランチ）で同じコマンドを実行する。料金を直すたびに実行し直す
 
 順番は、Workerのデプロイ → `/api/estimate` の確認 → プルリクエストのマージ。先にマージしてもボットは簡易モードで動きますが、AI向けの窓口は404になります。
 

@@ -2,7 +2,7 @@
 // 金額を変えたら PRICING_UPDATED も直し、窓口の Worker（worker/estimate）もデプロイし直す。
 export const PRICING_UPDATED = '2026-11-07';
 export const TAX_RATE_PERCENT = 10;
-export const ESTIMATE_VALID_DAYS = 30; // 概算お見積書の有効期限（仮）
+export const ESTIMATE_VALID_DAYS = 30; // 概算お見積書の有効期限（日数。2026-12-28 本人決定）
 
 const yen = (n: number) => `${n.toLocaleString('en-US')}円`;
 
