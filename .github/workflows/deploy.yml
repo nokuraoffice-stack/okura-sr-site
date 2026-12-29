@@ -29,6 +29,8 @@ jobs:
           cache: npm
       - name: Install
         run: npm ci
+      - name: Test (料金の計算)
+        run: npm test
       - name: Build (astro build + llms.txt / Markdown版 生成)
         run: npm run build
       - name: Setup Pages

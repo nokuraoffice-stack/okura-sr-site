@@ -42,7 +42,7 @@ const ogImage = `${SITE.url}/og.png`;
   <meta name="description" content={description} />
   <link rel="canonical" href={canonical} />
   {noindex && <meta name="robots" content="noindex" />}
-  <link rel="alternate" type="text/markdown" href={path === '/' ? '/index.md' : `${path}index.md`} title="Markdown版" />
+  {!noindex && <link rel="alternate" type="text/markdown" href={path === '/' ? '/index.md' : `${path}index.md`} title="Markdown版" />}
   <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
   <link rel="sitemap" href="/sitemap-index.xml" />
   <meta name="theme-color" content="#17798A" />

@@ -19,7 +19,7 @@ export default defineConfig({
   build: { format: 'directory' },
   integrations: [
     sitemap({
-      filter: (page) => !page.includes('/404'),
+      filter: (page) => !page.includes('/404') && !page.includes('/estimate/sheet'),
       serialize(item) { const d = lastmodOf(item.url); return d ? { ...item, lastmod: d } : item; },
     }),
   ],

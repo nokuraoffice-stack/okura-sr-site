@@ -52,6 +52,12 @@ draft: false               # true にすると公開されない
 
 「時期ごとの労務」の表とQ&Aは `src/data/calendar.ts` です。
 
+### 料金と概算見積
+
+- 料金の金額は `src/data/pricing.ts` だけを直します。料金目安、トップ、見積ボット、見積書、AI向けの窓口が同じ数字を読みます。
+- 計算と読み取りは `src/lib/estimate.ts`、画面は `src/pages/estimate/`、窓口は `worker/estimate/`（デプロイの手順はその README）。
+- 直したら `npm test` を実行します。
+
 本文中の「（ドラフト）」タグ（`<span class="draft">（ドラフト）</span>` または `<Draft />`）は未レビューの仮文言の目印です。レビュー後に削除してください。
 
 ## 表記ルール（抜粋・厳守）

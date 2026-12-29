@@ -1,0 +1,208 @@
+---
+import Base from '../../layouts/Base.astro';
+import PageHead from '../../components/PageHead.astro';
+---
+<Base title="料金目安の計算" description="従業員数と依頼したい内容を入力すると、大倉社会保険労務士事務所の料金の目安（税別）を計算します。概算のお見積書をPDFで保存できます。" updated="2026-12-28">
+  <div class="wrap">
+    <PageHead title="料金目安の計算" eyebrow="Estimate" lead="従業員数と頼みたいことを入力すると、公開している料金表から目安（税別）を計算します。概算のお見積書をPDFで保存して、社内でのご検討にお使いいただけます。" updated="2026-12-28" />
+    <noscript><p class="callout">この計算にはJavaScriptが必要です。<a href="/pricing/">料金目安</a>の表と計算式をご覧ください。</p></noscript>
+    <div class="est" id="est">
+      <section class="est-chat" aria-label="条件の入力">
+        <div class="est-log" id="log" role="log" aria-live="polite" tabindex="0" aria-label="やりとり"></div>
+        <div class="est-chips" id="chips" role="group" aria-label="答えの候補"></div>
+        <form id="form">
+          <p class="est-notice" id="notice">料金の目安を計算するための窓口です。<strong>会社名、個人のお名前、マイナンバー、健康に関する情報は入力しないでください。</strong>当事務所はこの窓口でこれらの情報をお預かりしません。入力した文章は、お使いのブラウザの中だけで読み取り、当事務所には送信されません。番号と思われる入力は、その場で破棄します。詳しくは<a href="/privacy/">個人情報保護方針</a>をご覧ください。</p>
+          <label for="msg">頼みたいこと</label>
+          <textarea id="msg" rows="2" maxlength="500" aria-describedby="notice" placeholder="例：社員8人とパート4人。顧問と給与計算を頼みたい" autocomplete="off"></textarea>
+          <div class="btn-row">
+            <button class="btn" type="submit" id="send">送る</button>
+            <button class="btn ghost" type="button" id="mic" aria-pressed="false" aria-describedby="mic-note" hidden>声で入力する</button>
+            <button class="btn ghost" type="button" id="reset">はじめから</button>
+          </div>
+          <p class="note" id="mic-note" hidden>声の入力では、音声がご利用のブラウザの提供元に送られる場合があります。自動では送信しません。文字を確かめてから「送る」を押してください。</p>
+        </form>
+      </section>
+      <section class="est-result" aria-labelledby="h-result">
+        <h2 id="h-result">計算の結果 <span class="badge">目安・税別</span></h2>
+        <p class="note" id="empty">条件を入力すると、ここに内訳が出ます。</p>
+        <div id="result" hidden>
+          <p class="est-cond" id="cond"></p>
+          <dl class="est-total" id="totals"></dl>
+          <div class="table-wrap" id="items-wrap"><table><thead><tr><th scope="col">項目</th><th scope="col" style="text-align:right">金額</th></tr></thead><tbody id="items"></tbody></table></div>
+          <div id="separate"></div>
+          <div class="btn-row">
+            <a class="btn" id="pdf" href="/estimate/sheet/">見積書をPDFで出す</a>
+            <a class="btn ghost" href="/contact/">この内容で相談する</a>
+          </div>
+          <p class="note">自動計算による目安です。正式な料金はお見積書でご提示します。</p>
+          <ul class="note" id="notes"></ul>
+        </div>
+      </section>
+    </div>
+  </div>
+</Base>
+<style is:global>
+  .est { display: grid; gap: 32px 40px; }
+  .est > * { min-width: 0; }
+  .est-log { border-top: 1px solid var(--c-ink); padding: 16px 0; min-height: 190px; max-height: 440px; overflow-y: auto; display: grid; gap: 12px; align-content: start; }
+  .est-log p { margin: 0; padding: 10px 14px; max-width: 88%; line-height: 1.7; }
+  .est-log .bot { background: #f1f7f8; justify-self: start; }
+  .est-log .me { background: var(--c-teal-dark); color: #fff; justify-self: end; }
+  .est-chips { display: flex; flex-wrap: wrap; gap: 8px; padding-bottom: 16px; }
+  .est-chips button { font: inherit; font-size: .92rem; min-height: 44px; padding: 6px 14px; background: #fff; border: 1px solid var(--c-teal-dark); color: var(--c-teal-dark); cursor: pointer; }
+  .est-chips button:hover { background: var(--c-teal-pale); }
+  .est button:disabled { opacity: .55; cursor: default; }
+  .est form { border-top: 1px solid var(--c-line); padding-top: 14px; }
+  .est form label { font-weight: 600; font-size: .92rem; }
+  .est-notice { font-size: .85rem; line-height: 1.7; color: var(--c-muted); margin: 0 0 12px; }
+  .est textarea { display: block; width: 100%; font: inherit; padding: 10px 12px; margin: 4px 0 10px; border: 1px solid #7C8892; border-radius: 0; resize: vertical; }
+  .est .btn { font-family: inherit; min-height: 46px; cursor: pointer; }
+  .est-result h2 { margin-top: 0; }
+  .est-cond { font-weight: 600; }
+  .est-total { margin: 0 0 1.4em; border-top: 1px solid var(--c-ink); }
+  .est-total > div { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 0 16px; padding: 10px 0; border-bottom: 1px solid var(--c-line); }
+  .est-total dt { color: var(--c-muted); }
+  .est-total dd { margin: 0; font: 600 1.35rem/1.4 var(--font-mincho); font-variant-numeric: tabular-nums; }
+  .est-result td:last-child { text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
+  .est-result td small { display: block; color: var(--c-muted); }
+  .est form .btn-row { margin-bottom: 10px; }
+  .est-result .btn-row { margin-bottom: 1em; }
+  @media (min-width: 900px) { .est { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+</style>
+<script>
+  import { TIMING_LABEL, clean, compute, hasMyNumber, hasService, merge, nextQuestion, parse, toQuery, yen } from '../../lib/estimate';
+  import { ESTIMATE_AI } from '../../data/site';
+  import type { Draft, Question, Reading, Total } from '../../lib/estimate';
+
+  const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
+  const log = $('log'), chips = $('chips'), msg = $<HTMLTextAreaElement>('msg'), send = $<HTMLButtonElement>('send'), mic = $<HTMLButtonElement>('mic');
+  let d: Draft = {};
+  let last: Question = 'employees';
+  let busy = false;
+  let turn = 0; // 「はじめから」を押したあとに届いた返事を捨てるため
+
+  // 質問と答えの候補。文はすべて固定で、AIの文は表示しない
+  const ASK: Record<Question, { text: string; chips: [string, Draft][] }> = {
+    employees: { text: '従業員は何名ですか。給与計算を行う役員やパートの方も含めた人数を教えてください。頼みたいことも一緒に書いていただけます。', chips: [] },
+    services: { text: 'どんなことを頼みたいですか。', chips: [['顧問', { advisory: 1 }], ['顧問と給与計算', { advisory: 1, payroll: 1 }], ['就業規則を作る', { rules_new: 1 }], ['就業規則を改定する', { rules_revise: 1 }], ['助成金の申請', { subsidy: 1 }], ['単発の手続き', { procedures: 1 }], ['教育研修', { training: 1 }]] },
+    payroll: { text: '毎月の給与計算も頼みますか。', chips: [['頼む', { payroll: 1 }], ['頼まない', { payroll: 0 }]] },
+    bonus: { text: '賞与の計算は、年に何回ありますか。', chips: [['なし', { bonus: 0 }], ['年1回', { bonus: 1 }], ['年2回', { bonus: 2 }], ['年3回', { bonus: 3 }]] },
+    year_end: { text: '年末調整も頼みますか。', chips: [['頼む', { year_end: 1 }], ['頼まない', { year_end: 0 }]] },
+    rules_kind: { text: '就業規則は、新しく作りますか。今あるものの改定ですか。', chips: [['新しく作る', { rules_new: 1 }], ['改定する', { rules_revise: 1 }]] },
+    done: { text: '内訳は「計算の結果」をご覧ください。「15名に変更」「年末調整はなし」のように書くと、計算し直します。', chips: [] },
+  };
+  const say = (text: string, who: 'bot' | 'me' = 'bot') => {
+    const p = document.createElement('p');
+    p.className = who;
+    p.textContent = text;
+    log.append(p);
+    log.scrollTop = log.scrollHeight;
+  };
+  const el = (tag: string, text: string, cls = '') => { const e = document.createElement(tag); e.textContent = text; if (cls) e.className = cls; return e; };
+
+  const ask = (q: Question, before = '') => {
+    last = q;
+    const t = compute(d).totals;
+    const sum = q !== 'done' ? '' : t.monthly ? `目安（税別）は、毎月${yen(t.monthly.amount, t.monthly.from)}、初年度の合計${yen(t.firstYear!.amount, t.firstYear!.from)}です。`
+      : t.initialAndSpot ? `目安（税別）は、${yen(t.initialAndSpot.amount, t.initialAndSpot.from)}です。` : 'このご依頼は、内容をうかがって別途お見積りします。';
+    say(before + sum + ASK[q].text);
+    chips.replaceChildren(...ASK[q].chips.map(([label, patch]) => {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.textContent = label;
+      b.addEventListener('click', () => { if (busy) return; say(label, 'me'); apply({ patch, topic: 'none' }); });
+      return b;
+    }));
+  };
+  const apply = (r: Reading) => {
+    d = merge(d, r.patch);
+    render();
+    const got = Object.keys(r.patch).length > 0;
+    if (r.topic === 'price_fixed') return ask(nextQuestion(d), '金額は公開している料金表から計算しているため、ここでは変えられません。ご予算に合わせた範囲は、無料のご相談でお話しできます。');
+    if (r.topic === 'employees_range') return ask('employees', '人数に幅があるようです。計算に使う人数を、1つに決めて教えてください。');
+    if (r.topic === 'rules_kind') return ask('rules_kind');
+    if (r.topic === 'other' && !got) return ask(nextQuestion(d), '条件を読み取れませんでした。人数や頼みたいことを、短い文で書いてみてください。');
+    ask(nextQuestion(d), d.employees && r.patch.employees ? `従業員${d.employees}名として計算します。` : '');
+  };
+
+  function render() {
+    const e = compute(d);
+    const show = hasService(d) && (e.items.length > 0 || e.separate.length > 0);
+    $('empty').hidden = show;
+    $('result').hidden = !show;
+    if (!show) return;
+    const t = (x: Total | null) => (x ? yen(x.amount, x.from) : '別途お見積り');
+    const rows: [string, Total | null][] = [];
+    if (d.advisory || d.payroll || d.bonus || d.year_end) rows.push(['毎月', e.totals.monthly]);
+    if (e.totals.initialAndSpot) rows.push(['初期・スポット', e.totals.initialAndSpot]);
+    if (e.totals.monthly) rows.push(['初年度の合計', e.totals.firstYear]);
+    $('cond').textContent = d.employees && (d.advisory || d.payroll) ? `従業員${d.employees}名` : '';
+    $('totals').replaceChildren(...rows.map(([k, v]) => { const r = document.createElement('div'); r.append(el('dt', k), el('dd', t(v))); return r; }));
+    $('items-wrap').hidden = !e.items.length;
+    $('items').replaceChildren(...e.items.map((i) => {
+      const tr = document.createElement('tr');
+      const td = el('td', i.label);
+      td.append(el('small', `${TIMING_LABEL[i.timing]}／${i.basis}`));
+      tr.append(td, el('td', yen(i.amount, i.from)));
+      return tr;
+    }));
+    $('separate').replaceChildren(...(e.separate.length ? [el('p', '別途お見積り'), ...e.separate.map((s) => el('p', `${s.label}：${s.reason}`, 'note'))] : []));
+    $('notes').replaceChildren(...e.notes.slice(1).map((n) => el('li', n)));
+    $<HTMLAnchorElement>('pdf').href = `/estimate/sheet/?${toQuery(d)}`;
+  }
+
+  async function read(text: string): Promise<Reading | 'discarded'> {
+    if (!ESTIMATE_AI) return parse(text, last, d);
+    try {
+      const res = await fetch('/api/estimate-chat', {
+        method: 'POST', headers: { 'content-type': 'application/json' }, signal: AbortSignal.timeout(15000),
+        body: JSON.stringify({ message: text, params: d, last }),
+      });
+      if (!res.ok) throw new Error();
+      const j = await res.json();
+      if (j.discarded) return 'discarded';
+      if (!j.patch) throw new Error();
+      return { patch: clean(j.patch), topic: j.topic };
+    } catch { return parse(text, last, d); } // 窓口が使えないときは、画面の中だけで読み取る
+  }
+  const DISCARDED = '番号と思われる入力があったため、破棄しました。電話番号やマイナンバーは入力せず、人数と頼みたいことだけを書いてください。';
+  $<HTMLFormElement>('form').addEventListener('submit', async (ev) => {
+    ev.preventDefault();
+    const text = msg.value.trim();
+    if (!text || busy) return;
+    msg.value = '';
+    if (hasMyNumber(text)) return say(DISCARDED); // 画面にも残さない
+    say(text, 'me');
+    busy = send.disabled = true;
+    const mine = turn;
+    const r = await read(text);
+    if (mine !== turn) return;
+    busy = send.disabled = false;
+    if (r === 'discarded') say(DISCARDED); else apply(r);
+  });
+  msg.addEventListener('keydown', (ev) => { if (ev.key === 'Enter' && !ev.shiftKey && !ev.isComposing && matchMedia('(pointer: fine)').matches) { ev.preventDefault(); $<HTMLFormElement>('form').requestSubmit(); } });
+  const start = () => { turn += 1; busy = send.disabled = false; d = {}; log.replaceChildren(); render(); ask('employees'); };
+  $('reset').addEventListener('click', start);
+  start();
+
+  // 声の入力。対応しているブラウザだけでボタンを出す。文字にするだけで、送信はしない
+  const SR = (window as any).SpeechRecognition ?? (window as any).webkitSpeechRecognition;
+  if (SR) {
+    mic.hidden = false;
+    $('mic-note').hidden = false;
+    let rec: any = null;
+    const stop = () => { rec = null; mic.textContent = '声で入力する'; mic.setAttribute('aria-pressed', 'false'); };
+    mic.addEventListener('click', () => {
+      if (rec) return rec.stop();
+      rec = new SR();
+      rec.lang = 'ja-JP';
+      rec.interimResults = false;
+      rec.onresult = (ev: any) => { msg.value = (msg.value + [...ev.results].map((x: any) => x[0].transcript).join('')).slice(0, 500); msg.focus(); };
+      rec.onerror = (ev: any) => { if (ev.error !== 'aborted' && ev.error !== 'no-speech') say('声の入力を使えませんでした。マイクの許可を確かめるか、文字で入力してください。'); };
+      rec.onend = stop;
+      mic.textContent = '聞き取りを終える';
+      mic.setAttribute('aria-pressed', 'true');
+      try { rec.start(); } catch { stop(); }
+    });
+  }
+</script>

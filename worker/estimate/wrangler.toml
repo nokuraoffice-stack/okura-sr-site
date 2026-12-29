@@ -1,0 +1,29 @@
+# 概算見積の窓口（/api/estimate と /api/estimate-chat）。手順は README.md
+name = "okura-sr-estimate"
+main = "src/index.ts"
+compatibility_date = "2026-12-01"
+workers_dev = false
+preview_urls = false
+# 稼働中の受付口（okura-sr.jp/api/*）より具体的なルートなので、こちらが優先される
+routes = [{ pattern = "okura-sr.jp/api/estimate*", zone_name = "okura-sr.jp" }]
+
+[vars]
+AI_ENABLED = "false"   # 法務の確認と本人の了承のあとに "true" にする
+MODEL = "claude-haiku-5-5"
+CHAT_PER_10MIN = "20"
+CHAT_PER_DAY = "300"
+CHAT_PER_MONTH = "3000"
+API_PER_MIN = "60"
+
+[[durable_objects.bindings]]
+name = "LIMITS"
+class_name = "Limits"
+
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["Limits"]
+
+# 残すのは回数とトークン数だけ。リクエストごとの記録（URLなど）は残さない
+[observability.logs]
+enabled = true
+invocation_logs = false

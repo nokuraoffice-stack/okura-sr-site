@@ -1,0 +1,349 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "概算見積の計算（大倉社会保険労務士事務所）",
+    "version": "1.0.0",
+    "description": "従業員数と依頼内容から、公開している料金表で計算した目安（税別）を返す。正式な見積ではない。会社名、個人名、マイナンバー、健康に関する情報は送らないこと。人が返信する見積依頼は POST /api/quote（https://okura-sr.jp/agents/ を参照）。"
+  },
+  "servers": [
+    {
+      "url": "https://okura-sr.jp"
+    }
+  ],
+  "paths": {
+    "/api/estimate": {
+      "get": {
+        "operationId": "getEstimate",
+        "summary": "概算見積を計算する",
+        "description": "依頼内容を1つ以上指定する。advisory、payroll、bonus、year_end のどれかを使うときは employees も必要。",
+        "parameters": [
+          {
+            "name": "employees",
+            "in": "query",
+            "required": false,
+            "description": "従業員数。給与計算を行う役員やパートを含む",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 9999
+            }
+          },
+          {
+            "name": "advisory",
+            "in": "query",
+            "required": false,
+            "description": "月額顧問を頼むなら1",
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 1
+            }
+          },
+          {
+            "name": "payroll",
+            "in": "query",
+            "required": false,
+            "description": "月次の給与計算を頼むなら1（顧問契約への追加）",
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 1
+            }
+          },
+          {
+            "name": "bonus",
+            "in": "query",
+            "required": false,
+            "description": "賞与計算の年間の回数",
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 12
+            }
+          },
+          {
+            "name": "year_end",
+            "in": "query",
+            "required": false,
+            "description": "年末調整を頼むなら1",
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 1
+            }
+          },
+          {
+            "name": "rules_new",
+            "in": "query",
+            "required": false,
+            "description": "就業規則の新規作成なら1",
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 1
+            }
+          },
+          {
+            "name": "rules_revise",
+            "in": "query",
+            "required": false,
+            "description": "就業規則の改定なら1",
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 1
+            }
+          },
+          {
+            "name": "regulations",
+            "in": "query",
+            "required": false,
+            "description": "諸規程の本数",
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 20
+            }
+          },
+          {
+            "name": "subsidy",
+            "in": "query",
+            "required": false,
+            "description": "助成金申請の件数",
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 10
+            }
+          },
+          {
+            "name": "procedures",
+            "in": "query",
+            "required": false,
+            "description": "単発の手続きの件数",
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 50
+            }
+          },
+          {
+            "name": "inspection",
+            "in": "query",
+            "required": false,
+            "description": "労働基準監督署の調査立会いの回数",
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 10
+            }
+          },
+          {
+            "name": "training",
+            "in": "query",
+            "required": false,
+            "description": "教育研修なら1（金額は別途お見積り）",
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 1
+            }
+          },
+          {
+            "name": "hr_system",
+            "in": "query",
+            "required": false,
+            "description": "人事制度の設計なら1（金額は別途お見積り）",
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 1
+            }
+          },
+          {
+            "name": "format",
+            "in": "query",
+            "required": false,
+            "description": "返す形式",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "json",
+                "md"
+              ],
+              "default": "json"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "概算（目安・税別）",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "type": {
+                      "type": "string"
+                    },
+                    "formal_quote": {
+                      "const": false
+                    },
+                    "tax_included": {
+                      "const": false
+                    },
+                    "conditions": {
+                      "type": "object"
+                    },
+                    "items": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "label": {
+                            "type": "string"
+                          },
+                          "basis": {
+                            "type": "string"
+                          },
+                          "timing": {
+                            "type": "string",
+                            "enum": [
+                              "毎月",
+                              "年ごと",
+                              "初期",
+                              "スポット"
+                            ]
+                          },
+                          "amount": {
+                            "type": "integer"
+                          },
+                          "is_minimum": {
+                            "type": "boolean"
+                          },
+                          "display": {
+                            "type": "string"
+                          }
+                        }
+                      }
+                    },
+                    "quoted_separately": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "label": {
+                            "type": "string"
+                          },
+                          "reason": {
+                            "type": "string"
+                          }
+                        }
+                      }
+                    },
+                    "totals": {
+                      "type": "object",
+                      "properties": {
+                        "monthly": {
+                          "type": [
+                            "object",
+                            "null"
+                          ],
+                          "description": "計算できる項目がないときは null",
+                          "properties": {
+                            "amount": {
+                              "type": "integer",
+                              "description": "円・税別"
+                            },
+                            "is_minimum": {
+                              "type": "boolean",
+                              "description": "true なら下限の目安（「〜」）"
+                            },
+                            "display": {
+                              "type": "string"
+                            }
+                          }
+                        },
+                        "initial_and_spot": {
+                          "type": [
+                            "object",
+                            "null"
+                          ],
+                          "description": "計算できる項目がないときは null",
+                          "properties": {
+                            "amount": {
+                              "type": "integer",
+                              "description": "円・税別"
+                            },
+                            "is_minimum": {
+                              "type": "boolean",
+                              "description": "true なら下限の目安（「〜」）"
+                            },
+                            "display": {
+                              "type": "string"
+                            }
+                          }
+                        },
+                        "first_year": {
+                          "type": [
+                            "object",
+                            "null"
+                          ],
+                          "description": "計算できる項目がないときは null",
+                          "properties": {
+                            "amount": {
+                              "type": "integer",
+                              "description": "円・税別"
+                            },
+                            "is_minimum": {
+                              "type": "boolean",
+                              "description": "true なら下限の目安（「〜」）"
+                            },
+                            "display": {
+                              "type": "string"
+                            }
+                          }
+                        }
+                      }
+                    },
+                    "notes": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
+                    },
+                    "price_list_updated": {
+                      "type": "string",
+                      "format": "date"
+                    },
+                    "price_list_url": {
+                      "type": "string"
+                    },
+                    "estimate_sheet_url": {
+                      "type": "string",
+                      "description": "PDFにできる概算お見積書のページ"
+                    },
+                    "contact": {
+                      "type": "object"
+                    }
+                  }
+                }
+              },
+              "text/markdown": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "引数の誤り。理由（details）と正しい例（example）を返す"
+          },
+          "429": {
+            "description": "送信が多すぎる。1分ほどおいて再送する"
+          }
+        }
+      }
+    }
+  }
+}

@@ -24,6 +24,10 @@ export const SITE = {
   association: '京都府社会保険労務士会',
 } as const;
 
+// 見積ボットの文章の読み取りに、外部のAIを使うか。false のあいだは、入力文をブラウザの外に送らない。
+// true にするのは、法務の確認と、注意書き・方針の改定のあと（手順は worker/estimate/README.md）
+export const ESTIMATE_AI: boolean = false;
+
 export const NAV = [
   { href: '/services/', label: 'サービス' },
   { href: '/automation/', label: '業務自動化' },
@@ -33,7 +37,7 @@ export const NAV = [
   { href: '/#calendar', label: '時期ごとの労務' },
 ] as const;
 // PCのヘッダーには出さず、スマホのメニューとフッターに出すもの
-export const NAV_SUB = [{ href: '/faq/', label: 'よくある質問' }] as const;
+export const NAV_SUB = [{ href: '/faq/', label: 'よくある質問' }, { href: '/estimate/', label: '料金目安の計算' }] as const;
 
 // パンくず用ラベル（パスの各セグメント）
 export const CRUMB_LABELS: Record<string, string> = {
@@ -50,6 +54,8 @@ export const CRUMB_LABELS: Record<string, string> = {
   about: '事務所概要',
   faq: 'よくある質問',
   pricing: '料金目安',
+  estimate: '料金目安の計算',
+  sheet: '概算お見積書',
   news: '労務ニュース',
   contact: 'お問い合わせ',
   privacy: '個人情報保護方針',

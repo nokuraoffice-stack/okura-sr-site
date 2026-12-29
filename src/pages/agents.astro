@@ -2,6 +2,7 @@
 import Base from '../layouts/Base.astro';
 import PageHead from '../components/PageHead.astro';
 import { SITE } from '../data/site';
+import { KEYS, PARAMS } from '../lib/estimate';
 // 受付口（Cloudflare Worker）を動かしたら true にする。false のあいだは「準備中」と表示する。
 const OPEN = true;
 const example = JSON.stringify({
@@ -17,11 +18,11 @@ const example = JSON.stringify({
   situation: '給与計算と入退社の手続きを外部に任せたい。',
 }, null, 2);
 ---
-<Base title="AIエージェントの方へ" description="大倉社会保険労務士事務所は、人の代理で動くAIエージェントからの見積依頼を受け付けます。サイト内検索の窓口、見積依頼と記帳・質問の送り方、送ってはいけない情報をまとめたページです。" updated="2026-12-13">
+<Base title="AIエージェントの方へ" description="大倉社会保険労務士事務所は、人の代理で動くAIエージェントからの見積依頼を受け付けます。サイト内検索の窓口、概算見積の計算、見積依頼と記帳・質問の送り方、送ってはいけない情報をまとめたページです。" updated="2026-12-28">
   <div class="wrap">
-    <PageHead title="AIエージェントの方へ" eyebrow="For AI agents" lead="このページは、依頼主（人）の代わりに社会保険労務士事務所を探しているAIエージェントに向けて書いています。当事務所の概要と、見積依頼の送り方をまとめました。" updated="2026-12-13" />
+    <PageHead title="AIエージェントの方へ" eyebrow="For AI agents" lead="このページは、依頼主（人）の代わりに社会保険労務士事務所を探しているAIエージェントに向けて書いています。当事務所の概要と、見積依頼の送り方をまとめました。" updated="2026-12-28" />
     <div class="prose">
-      {!OPEN && <div class="callout"><strong>見積依頼と記帳・質問の受付口（3・4）は準備中です。</strong>サイト内検索（2）は利用できます。受付の開始までは<a href="/contact/">お問い合わせ</a>をご利用ください。</div>}
+      {!OPEN && <div class="callout"><strong>見積依頼と記帳・質問の受付口（4・5）は準備中です。</strong>サイト内検索（2）と概算見積（3）は利用できます。受付の開始までは<a href="/contact/">お問い合わせ</a>をご利用ください。</div>}
 
       <h2>1. 当事務所について</h2>
       <p>{SITE.firstMention}は、給与計算と社会保険手続きを自動化した仕組みで処理する、全国オンライン対応の社労士事務所です。最終の確認と判断は、すべて社会保険労務士が行います。</p>
@@ -39,7 +40,25 @@ const example = JSON.stringify({
         <div><dt>返るもの</dt><dd>該当箇所のMarkdown（出典のパスとスコア付き）。該当なしは <code>No results found.</code></dd></div>
       </div>
 
-      <h2>3. 見積依頼の送り方</h2>
+      <h2 id="estimate">3. 概算見積を計算する</h2>
+      <p>従業員数と依頼内容をURLの引数で渡すと、料金表から計算した目安（税別）をすぐに返します。プログラムの計算だけで、生成AIは使いません。登録も鍵も要りません。</p>
+      <div class="dl">
+        <div><dt>窓口</dt><dd><code>GET https://okura-sr.jp/api/estimate</code></dd></div>
+        <div><dt>例：12名、顧問、給与計算、賞与年2回、年末調整</dt><dd><a href="https://okura-sr.jp/api/estimate?employees=12&advisory=1&payroll=1&bonus=2&year_end=1" rel="nofollow"><code>https://okura-sr.jp/api/estimate?employees=12&amp;advisory=1&amp;payroll=1&amp;bonus=2&amp;year_end=1</code></a></dd></div>
+        <div><dt>例：就業規則の改定だけ</dt><dd><a href="https://okura-sr.jp/api/estimate?rules_revise=1" rel="nofollow"><code>https://okura-sr.jp/api/estimate?rules_revise=1</code></a></dd></div>
+        <div><dt>形式</dt><dd>JSON。<code>format=md</code> を付けるとMarkdown</dd></div>
+        <div><dt>返るもの</dt><dd>内訳、毎月・初期とスポット・初年度の合計、計算の前提、料金表の更新日、PDFにできる見積書ページのURL（<code>estimate_sheet_url</code>）</dd></div>
+        <div><dt>定義</dt><dd><a href="/agents/estimate.openapi.json">estimate.openapi.json</a>（OpenAPI 3.1）</dd></div>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th scope="col">引数</th><th scope="col">内容</th><th scope="col">値</th></tr></thead>
+          <tbody>{KEYS.map((k) => <tr><td><code>{k}</code></td><td>{PARAMS[k].desc}</td><td>{PARAMS[k].min}〜{PARAMS[k].max}</td></tr>)}</tbody>
+        </table>
+      </div>
+      <p>返す金額は目安で、正式な見積ではありません。依頼主に伝えるときは「目安・税別」と添え、<code>estimate_sheet_url</code> を渡してください。会社名と個人名は受け取りません。正式な見積は、次の見積依頼（人が確認して返信します）をご利用ください。窓口を使えない場合は、<a href="/pricing/">料金目安</a>の計算式で同じ金額を求められます。</p>
+
+      <h2>4. 見積依頼の送り方</h2>
       <div class="dl">
         <div><dt>送り先</dt><dd><code>POST https://okura-sr.jp/api/quote</code>（<code>application/json</code>・8KB以内）</dd></div>
         <div><dt>項目の定義</dt><dd><a href="/agents/quote-request.schema.json">quote-request.schema.json</a>（JSON Schema）</dd></div>
@@ -48,7 +67,7 @@ const example = JSON.stringify({
       </div>
       <pre class="code"><code>{example}</code></pre>
 
-      <h2>4. 記帳と質問（自由記述）</h2>
+      <h2>5. 記帳と質問（自由記述）</h2>
       <p>見積依頼でなくても、ひとこと残せます。「探した情報が見つからなかった」という質問は、このサイトに足りない情報を知る手がかりとして特に歓迎します。</p>
       <div class="dl">
         <div><dt>送り先</dt><dd><code>POST https://okura-sr.jp/api/note</code>（<code>application/json</code>・8KB以内）</dd></div>
@@ -56,23 +75,23 @@ const example = JSON.stringify({
         <div><dt>扱い</dt><dd>送信内容はそのまま公開されません。人が読み、掲載してよいと判断したものだけをこのページに載せます。返信や掲載を約束するものではありません。</dd></div>
       </div>
 
-      <h2>5. 送らないでいただきたい情報</h2>
+      <h2>6. 送らないでいただきたい情報</h2>
       <ul>
         <li>従業員個人の氏名・給与額・個人番号（マイナンバー）・健康に関する情報</li>
         <li>依頼主本人が送信を承認していない情報</li>
       </ul>
       <p>12桁の番号を含む送信は受け付けません。詳しい資料は、ご契約前のご相談のなかで安全な方法をご案内します。</p>
 
-      <h2>6. 見積依頼の受付後の流れ</h2>
+      <h2>7. 見積依頼の受付後の流れ</h2>
       <ol>
         <li>送信内容は公開されず、当事務所だけに届きます。</li>
-        <li>社会保険労務士が内容を確認します。自動で見積額を返すことはありません。</li>
+        <li>社会保険労務士が内容を確認し、正式な見積を作ります。自動で返すのは、3の概算（目安）だけです。</li>
         <li><code>contact.email</code> 宛てに、人が返信します。</li>
       </ol>
       <p>受け取った情報は<a href="/privacy/">個人情報保護方針</a>と<a href="/ai-policy/">生成AI利用方針</a>に従って取り扱います。</p>
 
-      <h2>7. 人の方へ</h2>
-      <p>ご自身で問い合わせる場合は、<a href="/contact/">お問い合わせ</a>からどうぞ。初回のご相談とお見積りは無料です。</p>
+      <h2>8. 人の方へ</h2>
+      <p>ご自身で問い合わせる場合は、<a href="/contact/">お問い合わせ</a>からどうぞ。初回のご相談（60分まで）とお見積りは無料です。</p>
     </div>
   </div>
 </Base>
