@@ -2,281 +2,84 @@
 import { getCollection } from 'astro:content';
 import Base from '../layouts/Base.astro';
 import SeasonBg from '../components/SeasonBg.astro';
+import CalendarTable from '../components/CalendarTable.astro';
 import '../styles/home.css';
 import { SITE } from '../data/site';
-import { REASONS, STEPS } from '../data/content';
-import { MONTHLY_FEES, MONTHLY_FEES_NOTE } from '../data/pricing';
-import { CALENDAR, CALENDAR_QA, CALENDAR_UPDATED } from '../data/calendar';
+import { REASONS } from '../data/content';
+import { MONTHLY_FEES } from '../data/pricing';
 import { SEASON_PHOTOS } from '../data/season-photos';
 
-const services = (await getCollection('services')).sort((a, b) => a.data.order - b.data.order);
-const news = (await getCollection('news', (e) => !e.data.draft))
-  .sort((a, b) => b.data.datePublished.valueOf() - a.data.datePublished.valueOf() || b.id.localeCompare(a.id))
-  .slice(0, 3);
-const fmt = (d: Date) => d.toISOString().slice(0, 10);
+// トップは「何の事務所か」「なぜ任せられるか」「次に見る場所」だけを置く。詳しい情報は各ページに置く。
+const [latest] = (await getCollection('news', (e) => !e.data.draft))
+  .sort((a, b) => b.data.datePublished.valueOf() - a.data.datePublished.valueOf() || b.id.localeCompare(a.id));
 const credits = SEASON_PHOTOS.filter((p) => p.credit);
-const issues = [
-  { t: '手続きが後回しになる', d: '入退社や算定基礎届・年度更新の書類が溜まり、提出期限がいつも直前になっている。' },
-  { t: '給与計算が属人化している', d: '担当者しか分からないExcelで運用しており、休まれると誰も対応できない。' },
-  { t: '就業規則が古いまま', d: '何年も改定しておらず、最近の法改正に対応できているか分からない。' },
-  { t: '相談できる相手がいない', d: '問題社員・休職・ハラスメント。判断に迷っても、社内に専門家がいない。' },
-  { t: '紙とハンコが多すぎる', d: '毎回同じ情報を書き写し、押印と郵送のために時間を取られている。' },
-  { t: '助成金を取りこぼしている', d: '使える制度があるらしいが、調べる時間も申請する余裕もない。' },
-];
-// 画面上部に残るタブ。ページ内の並び順と同じにする
-const tabs = [
-  { id: 'issues', t: 'お悩み' },
-  { id: 'reasons', t: '選ばれる理由' },
-  { id: 'services', t: 'サービス' },
-  { id: 'calendar', t: '時期ごとの労務' },
-  { id: 'flow', t: '流れ' },
-  { id: 'automation', t: '仕組み' },
-  { id: 'about', t: '事務所概要' },
-  { id: 'price', t: '料金目安' },
-  { id: 'news', t: 'ニュース' },
-  { id: 'contact', t: 'お問い合わせ' },
-];
-// ヒーローの工程図。内容は下の「自動化された仕組み」と同じ事実だけを使う（数値は書かない）。
-const pipe = [
-  { t: 'データを受け取る', d: '勤怠データ・入退社情報', who: '御社' },
-  { t: '自動で作る', d: '給与データ・申請データを生成', who: '自動' },
-  { t: '自動で検算する', d: '前月との差分を取り出す', who: '自動' },
-  { human: true, t: '社労士が確認する', d: '差分と判断が要る箇所', who: '社労士' },
-  { t: 'お返しする', d: 'Web給与明細・電子申請', who: '御社へ' },
+const guide = [
+  { href: '/services/', t: 'サービス', d: '手続き・給与計算・規程・相談の6つのサービス' },
+  { href: '/pricing/', t: '料金目安', d: `月額顧問は従業員${MONTHLY_FEES[0][0]}で${MONTHLY_FEES[0][1]}（目安・税別）` },
+  { href: '/automation/', t: '業務自動化', d: '定型作業は仕組みに任せ、社労士の時間は相談と判断に使います' },
+  { href: '/about/', t: '事務所概要', d: `代表 ${SITE.representative}（${SITE.jobTitle}）` },
+  { href: '/faq/', t: 'よくある質問', d: 'ご依頼・対応エリア・料金・AI活用と情報管理' },
+  { href: '/news/', t: '労務ニュース', d: latest.data.title },
 ];
 ---
 <Base
   title="トップ"
   description="大倉社会保険労務士事務所（京都・代表 大倉教晃）は、給与計算と社会保険手続きを自動化した仕組みで処理する、全国オンライン対応の社労士事務所です。入退社の手続き・給与計算・規程・制度づくり・日々の相談まで、人事の実務をお引き受けします。"
-  updated="2026-12-27"
+  updated="2026-12-29"
   showCta={false}
 >
-  <nav class="h-tabs" aria-label="このページの項目">
-    <ul>{tabs.map((x) => <li><a href={`#${x.id}`}>{x.t}</a></li>)}</ul>
-  </nav>
-
   <section class="h-hero">
     <SeasonBg />
     <div class="h-wrap">
-      <div class="h-hero-grid">
-        <div class="h-lead">
-          <h1>人のことは<br />仕組みに任せる。</h1>
-          <p class="def">大倉社会保険労務士事務所は、給与計算と社会保険手続きを自動化した仕組みで処理する、全国オンライン対応の社労士事務所です。</p>
-          <p>社内に人事の専任者がいない会社の、入退社の手続き・給与計算・規程・制度づくり・日々の相談を、担当者の頑張りではなく自動化された仕組みで支えます。</p>
-          <div class="btn-row">
-            <a class="btn" href="/contact/">無料で相談する</a>
-            <a class="btn ghost" href="/pricing/">料金目安を見る</a>
-          </div>
-          <p class="h-sub">{SITE.firstMention}</p>
-        </div>
-        <figure class="h-pipe" aria-labelledby="pipe-cap">
-          <figcaption id="pipe-cap">毎月の仕事はこう流れます</figcaption>
-          <ol>
-            {pipe.map((x) => (
-              <li class:list={{ human: x.human }}>
-                <span class="who">{x.who}</span>
-                <span class="b"><span class="t">{x.t}</span><span class="d">{x.d}</span></span>
-              </li>
-            ))}
-          </ol>
-        </figure>
-      </div>
-      <ul class="h-facts" aria-label="事務所の特徴">
-        <li><b>2018年</b><span>京都で開業</span></li>
-        <li><b>全国</b><span>オンライン・電子申請で完結</span></li>
-        <li><b>100%</b><span>手続きは電子申請</span></li>
-      </ul>
+      <h1>人のことは<br />仕組みに任せる。</h1>
+      <p>大倉社会保険労務士事務所は、給与計算と社会保険手続きを自動化した仕組みで処理する、全国オンライン対応の社労士事務所です。</p>
+      <a class="btn" href="/contact/">無料で相談する</a>
+      <p class="note">{SITE.firstMention}</p>
     </div>
   </section>
 
-  <section class="h-sec" id="issues" aria-labelledby="h-issues">
-    <div class="h-wrap">
-      <h2 id="h-issues">こんなお悩みはありませんか</h2>
-      <div class="h-grid3">
-        {issues.map((x) => <div class="h-item"><h3>{x.t}</h3><p>{x.d}</p></div>)}
-      </div>
-      <p>ひとつでも当てはまれば、外部の社労士（社会保険労務士）に任せる選択肢があります。手続き・給与計算・規程・相談のうち、必要な範囲だけをお引き受けします。</p>
-    </div>
-  </section>
-
-  <section class="h-sec pale" id="reasons" aria-labelledby="h-reasons">
+  <section class="h-sec" aria-labelledby="h-reasons">
     <div class="h-wrap">
       <h2 id="h-reasons">選ばれる3つの理由</h2>
       <div class="h-grid3">
-        {REASONS.map((r) => <div class="h-item strong"><h3>{r.title}</h3><p>{r.text}</p></div>)}
+        {REASONS.map((r) => <div><h3>{r.title}</h3><p>{r.text}</p></div>)}
       </div>
-    </div>
-  </section>
-
-  <section class="h-sec" id="services" aria-labelledby="h-services">
-    <div class="h-wrap">
-      <h2 id="h-services">お引き受けできること</h2>
-      <div class="h-svc">
-        {services.map((s) => (
-          <a class="svc-link" href={`/services/${s.id}/`}>
-            <span><span class="t">{s.data.title}</span><span class="d">{s.data.summary}</span></span>
-            <svg width="24" height="12" viewBox="0 0 24 12" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><path d="M0 6h22M17 1l5 5-5 5" /></svg>
-          </a>
-        ))}
-      </div>
-      <p>必要な範囲だけのスポットご依頼（就業規則の改定、助成金申請など）にも対応しています。　<a href="/services/">サービス一覧を見る</a></p>
     </div>
   </section>
 
   <section class="h-sec pale" id="calendar" aria-labelledby="h-calendar">
     <div class="h-wrap">
-      <div class="h-two end">
-        <h2 id="h-calendar">時期ごとの労務</h2>
-        <p>会社が毎年行う主な労務の手続きを、時期、期限、提出先の順にまとめました。従業員1〜50名の会社を想定しています。</p>
-      </div>
-      <table class="h-table h-cal">
-        <thead><tr><th scope="col">時期</th><th scope="col">すること</th><th scope="col">期限</th><th scope="col">提出先・対応</th><th scope="col">出典</th></tr></thead>
-        <tbody>
-          {CALENDAR.map((r) => (
-            <tr data-months={r.months.join(',')}>
-              <th scope="row">{r.when}</th>
-              <td class="k">{r.task}</td>
-              <td data-l="期限">{r.due}</td>
-              <td data-l="提出先・対応">{r.to}</td>
-              <td data-l="出典">{r.src.map((s, i) => <>{i > 0 && '、'}<a href={s.url}>{s.label}</a></>)}</td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
-      <button type="button" class="btn ghost h-more" aria-expanded="false" hidden>すべての時期を見る</button>
-      <div class="h-two qa">
-        {CALENDAR_QA.map((x) => <div class="h-item"><h3>{x.q}</h3><p>{x.a}</p></div>)}
-      </div>
-      <p class="h-sub">この表の最終確認日 {CALENDAR_UPDATED}。「見込み」の日付は、2027年度の案内が公表されたら確定した日付に直します。</p>
+      <h2 id="h-calendar">今月と来月の労務</h2>
+      <CalendarTable short />
+      <p><a href="/calendar/">1年分の時期と期限を見る</a></p>
     </div>
   </section>
 
-  <section class="h-sec" id="flow" aria-labelledby="h-flow">
+  <section class="h-sec" aria-labelledby="h-guide">
     <div class="h-wrap">
-      <div class="h-row"><h2 id="h-flow">ご支援の流れ</h2><p class="h-sub">初回のご相談（60分まで）とお見積りは無料</p></div>
-      <ol class="h-steps">
-        {STEPS.map((s) => <li class:list={{ free: s.free }}><b>{s.t}</b><span>{s.free ? '無料' : 'ご契約後'}</span></li>)}
-      </ol>
-    </div>
-  </section>
-
-  <section class="h-sec teal" id="automation" aria-labelledby="h-auto">
-    <div class="h-wrap">
-      <h2 id="h-auto">自動化された仕組み</h2>
-      <div class="h-grid3">
-        <div class="h-item"><h3>御社から：勤怠データ・入退社情報</h3><p>勤怠システムの出力をそのまま送るだけ</p></div>
-        <div class="h-item"><h3>大倉事務所で：自動生成・自動検算</h3><p>Python＋AIで申請データ・給与データを生成し、前月との差分だけを社労士が確認</p></div>
-        <div class="h-item"><h3>御社へ：電子申請・Web給与明細</h3><p>公文書はPDFで共有。空いた時間は、経営者との相談へ</p></div>
-      </div>
-      <p>自動化は業務効率化のための手段です。申請内容・給与額の最終確認と判断は、社労士が行います。　<a href="/automation/">業務自動化・AI活用の詳細</a></p>
-    </div>
-  </section>
-
-  <section class="h-sec" id="about" aria-labelledby="h-about">
-    <div class="h-wrap">
-      <h2 id="h-about">事務所概要・代表プロフィール</h2>
-      <div class="h-two">
-        <div>
-          <p class="h-name">{SITE.representative}</p>
-          <p class="muted">{SITE.jobTitle} ／ 京都大学法学部卒</p>
-          <p class="h-sub">資格：特定社会保険労務士、行政書士試験 合格（2011年・未登録）、ビジネス実務法務検定1級</p>
-        </div>
-        <div>
-          <ul>
-            <li>法律事務所・社会保険労務士法人・スタートアップ企業の管理部門を経た実務家</li>
-            <li>株主総会・取締役会の事務局運営を主担当。会社法と労働法の両面から助言</li>
-            <li>Python・AIによる業務自動化を自ら設計・実装</li>
-            <li>京都府社会保険労務士会 理事 ／ 京都太陽合同事務所（弁護士・税理士等）と連携</li>
-          </ul>
-          <p class="h-sub">当事務所は、京都太陽合同事務所内に所在する独立した事務所です。　<a href="/about/">事務所概要を見る</a></p>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <section class="h-sec pale" id="price" aria-labelledby="h-price">
-    <div class="h-wrap h-two">
-      <div>
-        <h2 id="h-price">料金目安</h2>
-        <p>掲載の金額はすべて「目安」「税別」です。実際の料金は、従業員数・業務の範囲・ご依頼内容をうかがったうえで、お見積りします。</p>
-        <p class="h-sub">月額顧問は、{MONTHLY_FEES_NOTE}　<a href="/pricing/">料金目安の一覧を見る</a></p>
-      </div>
-      <table class="h-table h-fee">
-        <thead><tr><th scope="col">従業員数</th><th scope="col">月額（目安・税別）</th></tr></thead>
-        <tbody>{MONTHLY_FEES.map(([k, v]) => <tr><th scope="row">{k}</th><td>{v}</td></tr>)}</tbody>
-      </table>
-    </div>
-  </section>
-
-  <section class="h-sec" id="news" aria-labelledby="h-news">
-    <div class="h-wrap">
-      <div class="h-row"><h2 id="h-news">労務ニュース</h2><a href="/news/">一覧を見る</a></div>
-      <ul class="news-list">
-        {news.map((n) => (
-          <li><time datetime={fmt(n.data.datePublished)}>{fmt(n.data.datePublished)}</time><a href={`/news/${n.id}/`}>{n.data.title}</a></li>
+      <h2 id="h-guide">くわしく見る</h2>
+      <div class="h-guide">
+        {guide.map((x) => (
+          <a class="svc-link" href={x.href}>
+            <span><span class="t">{x.t}</span><span class="d">{x.d}</span></span>
+            <svg width="24" height="12" viewBox="0 0 24 12" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><path d="M0 6h22M17 1l5 5-5 5" /></svg>
+          </a>
         ))}
-      </ul>
+      </div>
     </div>
   </section>
 
-  <section class="h-contact" id="contact" aria-labelledby="h-contact">
-    <SeasonBg />
+  <section class="h-sec pale" id="contact" aria-labelledby="h-contact">
     <div class="h-wrap">
       <h2 id="h-contact">お問い合わせ</h2>
-      <p>「これは相談していいことだろうか」という段階で、お気軽にご連絡ください。初回のご相談（60分まで）とお見積りは無料です。顧問契約のほか、給与計算のみ・手続きのみ・スポットでのご依頼にも対応しています。</p>
+      <p class="h-read">「これは相談していいことだろうか」という段階で、お気軽にご連絡ください。初回のご相談（60分まで）とお見積りは無料です。</p>
       <div class="btn-row">
-        <a class="btn" href="/contact/">メール・電話で相談する</a>
+        <a class="btn" href="/contact/">無料で相談する</a>
         <a class="btn ghost" href={`tel:${SITE.tel.replaceAll('-', '')}`}>{SITE.tel}</a>
       </div>
-      <p class="h-sub">電話は京都太陽合同事務所の代表番号です。　<a href="/faq/">よくある質問を見る</a></p>
+      <p class="note">電話は京都太陽合同事務所の代表番号です。</p>
     </div>
   </section>
 
   <p class="foot-credit" slot="footer-note">背景写真：{credits.map((p, i) => <>{i > 0 && '、'}<a href={p.credit!.url} rel="noopener">{p.place}（{p.credit!.by}）</a> <a href={p.credit!.licenseUrl} rel="license noopener">{p.credit!.license}</a></>)}。淡く加工して使用。</p>
 </Base>
-<script is:inline>
-  (() => {
-    const month = new Date().getMonth() + 1;
-
-    // 「時期ごとの労務」: 今月の行に印を付け、スマホでは今月と来月の行だけを先に見せる
-    const cal = document.querySelector('.h-cal');
-    cal.querySelectorAll('tr[data-months]').forEach((tr) => {
-      const months = tr.dataset.months.split(',').map(Number);
-      if (months.includes(month)) {
-        const b = document.createElement('span');
-        b.className = 'now';
-        b.textContent = '今月';
-        tr.querySelector('th').append(b);
-      } else if (!months.includes((month % 12) + 1)) tr.classList.add('later');
-    });
-    const more = document.querySelector('.h-more');
-    more.hidden = false;
-    cal.classList.add('short');
-    more.addEventListener('click', () => {
-      const short = cal.classList.toggle('short');
-      more.setAttribute('aria-expanded', String(!short));
-      more.textContent = short ? 'すべての時期を見る' : '今月と来月だけにする';
-      if (short) document.getElementById('calendar').scrollIntoView();
-    });
-
-    // タブ: いま見ている項目に印を付け、横に隠れていれば見える位置まで送る
-    const list = document.querySelector('.h-tabs ul');
-    const links = [...list.querySelectorAll('a')];
-    const targets = links.map((a) => document.getElementById(a.hash.slice(1)));
-    let current = -1;
-    const update = () => {
-      const line = list.offsetHeight + 80;
-      let i = targets.findLastIndex((t) => t.getBoundingClientRect().top <= line);
-      if (innerHeight + scrollY >= document.documentElement.scrollHeight - 2) i = links.length - 1;
-      if (i === current) return;
-      links[current]?.removeAttribute('aria-current');
-      current = i;
-      links[i]?.setAttribute('aria-current', 'true');
-      const a = links[Math.max(i, 0)];
-      list.scrollTo({ left: a.offsetLeft - (list.clientWidth - a.offsetWidth) / 2 });
-    };
-    addEventListener('scroll', update, { passive: true });
-    addEventListener('resize', update);
-    update();
-  })();
-</script>

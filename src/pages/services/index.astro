@@ -3,6 +3,7 @@ import { getCollection } from 'astro:content';
 import Base from '../../layouts/Base.astro';
 import PageHead from '../../components/PageHead.astro';
 import { SITE } from '../../data/site';
+import { STEPS } from '../../data/content';
 
 const services = (await getCollection('services')).sort((a, b) => a.data.order - b.data.order);
 const groups = [
@@ -10,15 +11,23 @@ const groups = [
   { name: '守りを固める', sub: 'トラブルを未然に防ぐ' },
   { name: '攻めの人事', sub: '成長に向けた制度を整える' },
 ];
+const issues = [
+  { t: '手続きが後回しになる', d: '入退社や算定基礎届・年度更新の書類が溜まり、提出期限がいつも直前になっている。' },
+  { t: '給与計算が属人化している', d: '担当者しか分からないExcelで運用しており、休まれると誰も対応できない。' },
+  { t: '就業規則が古いまま', d: '何年も改定しておらず、最近の法改正に対応できているか分からない。' },
+  { t: '相談できる相手がいない', d: '問題社員・休職・ハラスメント。判断に迷っても、社内に専門家がいない。' },
+  { t: '紙とハンコが多すぎる', d: '毎回同じ情報を書き写し、押印と郵送のために時間を取られている。' },
+  { t: '助成金を取りこぼしている', d: '使える制度があるらしいが、調べる時間も申請する余裕もない。' },
+];
 const ld = [{
   '@type': 'ItemList',
   name: 'サービス一覧',
   itemListElement: services.map((s, i) => ({ '@type': 'ListItem', position: i + 1, name: s.data.title, url: `${SITE.url}/services/${s.id}/` })),
 }];
 ---
-<Base title="サービス" description="労働・社会保険の手続き代行、給与計算、就業規則、労務相談、助成金・制度設計、教育研修の6サービス。顧問契約のほかスポットのご依頼にも対応します。" updated="2026-11-08" ld={ld}>
+<Base title="サービス" description="労働・社会保険の手続き代行、給与計算、就業規則、労務相談、助成金・制度設計、教育研修の6サービス。顧問契約のほかスポットのご依頼にも対応します。" updated="2026-12-29" ld={ld}>
   <div class="wrap">
-    <PageHead title="サービス" eyebrow="Services" lead="手続き・給与計算・規程・相談の6つのサービスを、必要な範囲だけ組み合わせてご依頼いただけます。顧問契約のほか、スポットのご依頼にも対応しています。" updated="2026-11-08" />
+    <PageHead title="サービス" lead="手続き・給与計算・規程・相談の6つのサービスを、必要な範囲だけ組み合わせてご依頼いただけます。顧問契約のほか、スポットのご依頼にも対応しています。" updated="2026-12-29" />
     <div class="grid3">
       {groups.map((g) => (
         <section class="svc-col" aria-label={g.name}>
@@ -34,9 +43,24 @@ const ld = [{
         </section>
       ))}
     </div>
+    <section class="section" aria-labelledby="h-issues">
+      <h2 id="h-issues">こんなお悩みはありませんか</h2>
+      <p>社内に人事の専任者がいない会社の、入退社の手続き・給与計算・規程・制度づくり・日々の相談を、担当者の頑張りではなく自動化された仕組みで支えます。</p>
+      <div class="grid3">
+        {issues.map((x) => <div class="card box"><h3 class="t">{x.t}</h3><p class="d">{x.d}</p></div>)}
+      </div>
+      <p class="note" style="margin-top:12px">ひとつでも当てはまれば、外部の社労士（社会保険労務士）に任せる選択肢があります。手続き・給与計算・規程・相談のうち、必要な範囲だけをお引き受けします。</p>
+    </section>
+    <section class="section" aria-labelledby="h-flow">
+      <h2 id="h-flow">ご支援の流れ</h2>
+      <ol class="step-cards">
+        {STEPS.map((s) => <li class="box"><span class="t">{s.t}</span><span class:list={['f', { paid: !s.free }]}>{s.free ? '無料' : 'ご契約後'}</span></li>)}
+      </ol>
+      <p class="note" style="margin-top:12px">初回のご相談（60分まで）とお見積りは無料</p>
+    </section>
     <section class="section" aria-labelledby="h-how">
       <h2 id="h-how">ご依頼の形</h2>
-      <p>手続き代行と日常の労務相談は月額顧問に含まれ、給与計算はオプションとして追加できます。就業規則の作成・改定や助成金申請、労働基準監督署の調査立会いなどは、顧問契約がなくてもスポットでご依頼いただけます。</p>
+      <p>手続き代行と日常の労務相談は月額顧問に含まれ、給与計算はオプションとして追加できます。就業規則の作成・改定や助成金申請、労働基準監督署の調査立会いなどは、顧問契約がなくてもスポットでご依頼いただけます。給与計算のみ・手続きのみのご依頼にも対応しています。</p>
       <p>どのサービスも、定型作業は仕組みで処理し、判断と確認は社労士が行います。自動化の取り組みは<a href="/automation/">業務自動化・AI活用</a>をご覧ください。</p>
       <p class="note">料金はすべて目安・税別です。詳しくは<a href="/pricing/">料金目安</a>をご覧ください。</p>
     </section>

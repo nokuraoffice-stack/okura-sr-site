@@ -1,0 +1,40 @@
+---
+// 「時期ごとの労務」の表。short を付けると、今月と来月の行だけを見せる（文字は全行がHTMLに残る）
+import { CALENDAR } from '../data/calendar';
+interface Props { short?: boolean }
+const { short = false } = Astro.props;
+---
+<table class="cal" data-short={short ? '' : undefined}>
+  <thead><tr><th scope="col">時期</th><th scope="col">すること</th><th scope="col">期限</th><th scope="col">提出先・対応</th><th scope="col">出典</th></tr></thead>
+  <tbody>
+    {CALENDAR.map((r) => (
+      <tr data-months={r.months.join(',')}>
+        <th scope="row">{r.when}</th>
+        <td class="k">{r.task}</td>
+        <td data-l="期限">{r.due}</td>
+        <td data-l="提出先・対応">{r.to}</td>
+        <td data-l="出典">{r.src.map((s, i) => <>{i > 0 && '、'}<a href={s.url}>{s.label}</a></>)}</td>
+      </tr>
+    ))}
+  </tbody>
+</table>
+<script is:inline>
+  (() => {
+    const month = new Date().getMonth() + 1;
+    const cal = document.currentScript.previousElementSibling;
+    cal.querySelectorAll('tr[data-months]').forEach((tr) => {
+      const months = tr.dataset.months.split(',').map(Number);
+      if (months.includes(month)) {
+        const b = document.createElement('span');
+        b.className = 'now';
+        b.textContent = '今月';
+        tr.querySelector('th').append(b);
+      } else if (!months.includes((month % 12) + 1)) tr.classList.add('later');
+    });
+    if ('short' in cal.dataset) {
+      cal.classList.add('short');
+      const body = cal.tBodies[0];
+      body.prepend(...[...body.rows].filter((tr) => tr.querySelector('.now'))); // 今月の行を先に
+    }
+  })();
+</script>

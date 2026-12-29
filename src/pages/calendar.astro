@@ -1,0 +1,17 @@
+---
+import Base from '../layouts/Base.astro';
+import PageHead from '../components/PageHead.astro';
+import CalendarTable from '../components/CalendarTable.astro';
+import { CALENDAR_QA, CALENDAR_UPDATED } from '../data/calendar';
+---
+<Base title="時期ごとの労務" description="会社が毎年行う主な労務の手続きを、時期、期限、提出先の順にまとめました。年度更新、算定基礎届、年末調整、36協定、賞与支払届などの期限を出典つきで確認できます。" updated={CALENDAR_UPDATED}>
+  <div class="wrap">
+    <PageHead title="時期ごとの労務" lead="会社が毎年行う主な労務の手続きを、時期、期限、提出先の順にまとめました。従業員1〜50名の会社を想定しています。" updated={CALENDAR_UPDATED} />
+    <CalendarTable />
+    <p class="note" style="margin-top:12px">「見込み」の日付は、2027年度の案内が公表されたら確定した日付に直します。</p>
+    <section class="section prose" aria-labelledby="h-qa">
+      <h2 id="h-qa">よくある質問</h2>
+      {CALENDAR_QA.map((x) => <div class="faq-item"><h3>{x.q}</h3><p class="a">{x.a}</p></div>)}
+    </section>
+  </div>
+</Base>

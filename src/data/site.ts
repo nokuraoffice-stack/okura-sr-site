@@ -26,14 +26,13 @@ export const SITE = {
 
 export const NAV = [
   { href: '/services/', label: 'サービス' },
-  { href: '/automation/', label: '業務自動化' },
   { href: '/pricing/', label: '料金目安' },
+  { href: '/calendar/', label: '時期ごとの労務' },
+  { href: '/automation/', label: '業務自動化' },
   { href: '/about/', label: '事務所概要' },
   { href: '/news/', label: '労務ニュース' },
-  { href: '/#calendar', label: '時期ごとの労務' },
+  { href: '/faq/', label: 'よくある質問' },
 ] as const;
-// PCのヘッダーには出さず、スマホのメニューとフッターに出すもの
-export const NAV_SUB = [{ href: '/faq/', label: 'よくある質問' }] as const;
 
 // パンくず用ラベル（パスの各セグメント）
 export const CRUMB_LABELS: Record<string, string> = {
@@ -47,6 +46,7 @@ export const CRUMB_LABELS: Record<string, string> = {
   automation: '業務自動化・AI活用',
   'ai-policy': '生成AI利用方針',
   agents: 'AIエージェントの方へ',
+  calendar: '時期ごとの労務',
   about: '事務所概要',
   faq: 'よくある質問',
   pricing: '料金目安',

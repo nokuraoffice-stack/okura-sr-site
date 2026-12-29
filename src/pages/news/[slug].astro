@@ -31,7 +31,6 @@ const ld = [{
   <div class="wrap">
     <article class="prose">
       <header class="page-head">
-        <div class="eyebrow" style="margin-bottom:6px">News{d.tags.length ? ` — ${d.tags.join(' / ')}` : ''}</div>
         <h1>{d.title}</h1>
         <p class="updated">公開 <time datetime={fmt(d.datePublished)}>{fmt(d.datePublished)}</time> ／ 最終更新 <time datetime={fmt(modified)}>{fmt(modified)}</time> ／ 執筆 <a href="/about/">{SITE.representative}</a>（{SITE.jobTitle}）</p>
       </header>
