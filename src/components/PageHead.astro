@@ -1,12 +1,11 @@
 ---
-interface Props { title: string; lead?: string; updated: Date | string; eyebrow?: string; draft?: boolean; sub?: string; byline?: boolean }
+interface Props { title: string; lead?: string; updated: Date | string; draft?: boolean; sub?: string; byline?: boolean }
 import { SITE } from '../data/site';
 import Draft from './Draft.astro';
-const { title, lead, updated, eyebrow, draft = false, sub, byline = false } = Astro.props;
+const { title, lead, updated, draft = false, sub, byline = false } = Astro.props;
 const d = (typeof updated === 'string' ? new Date(updated) : updated).toISOString().slice(0, 10);
 ---
 <header class="page-head">
-  {eyebrow && <div class="eyebrow" style="margin-bottom:6px">{eyebrow}</div>}
   <h1>{title}</h1>
   {sub && <div class="lead">{sub}</div>}
   {lead && <p class="lead">{lead}{draft && <Draft />}</p>}

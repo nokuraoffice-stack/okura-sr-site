@@ -8,10 +8,17 @@ const areas = [
   { no: '02', t: '給与計算', d: '勤怠システムの出力から給与ソフト用の取り込みデータを生成し、前月との差分を全件機械的に突合します。料率改定や住民税更新の反映もチェックします。' },
   { no: '03', t: '規程・相談', d: '法改正情報を月次で収集して影響範囲を整理し、規程の改定案や従業員向けの通知文をAIが下書きします。内容の確認と仕上げは社労士が行います。' },
 ];
+const pipe = [
+  { t: 'データを受け取る', d: '勤怠データ・入退社情報', who: '御社' },
+  { t: '自動で作る', d: '給与データ・申請データを生成', who: '自動' },
+  { t: '自動で検算する', d: '前月との差分を取り出す', who: '自動' },
+  { human: true, t: '社労士が確認する', d: '差分と判断が要る箇所', who: '社労士' },
+  { t: 'お返しする', d: 'Web給与明細・電子申請', who: '御社へ' },
+];
 ---
-<Base title="業務自動化・AI活用" description="大倉社会保険労務士事務所は、手続き・給与計算・規程の実務をPython・AIで自動化し、生まれた時間を相談対応に充てています。Before/After と情報セキュリティ4原則を紹介します。" updated="2026-11-08">
+<Base title="業務自動化・AI活用" description="大倉社会保険労務士事務所は、手続き・給与計算・規程の実務をPython・AIで自動化し、生まれた時間を相談対応に充てています。Before/After と情報セキュリティ4原則を紹介します。" updated="2026-12-29">
   <div class="wrap">
-    <PageHead title="業務自動化・AI活用" eyebrow="Automation" lead="事務所の実務そのものを自動化し、その成果を品質と価格に還元しています。定型作業は仕組みに任せ、社労士の時間は相談と判断に使います。" updated="2026-11-08" />
+    <PageHead title="業務自動化・AI活用" lead="事務所の実務そのものを自動化し、その成果を品質と価格に還元しています。定型作業は仕組みに任せ、社労士の時間は相談と判断に使います。" updated="2026-12-29" />
 
     <section aria-labelledby="h-flow">
       <h2 id="h-flow" style="margin-top:0">自動化で変わること</h2>
@@ -22,6 +29,14 @@ const areas = [
       </div>
       <p style="margin-top:12px">転記・集計・検算といった定型作業は、Python（プログラミング言語）とAIで組んだ仕組みに任せています。生まれた時間は、経営者との相談や判断の難しい案件に充てます。手順を仕組みとして残すため、当事務所でも御社でも、担当者が替わっても同じ品質で運用できます。</p>
       <p class="note">自動化は業務効率化のための手段です。申請内容や給与額の最終確認と判断は、社労士が行います。</p>
+    </section>
+
+    <section class="section" aria-labelledby="h-pipe">
+      <h2 id="h-pipe">毎月の仕事はこう流れます</h2>
+      <ol class="flow-list">
+        {pipe.map((x) => <li class:list={{ human: x.human }}><span class="who">{x.who}</span><span><b>{x.t}</b><br />{x.d}</span></li>)}
+      </ol>
+      <p style="margin-top:12px">勤怠システムの出力をそのまま送るだけで始められます。Python＋AIで申請データ・給与データを生成し、前月との差分だけを社労士が確認します。公文書はPDFで共有します。</p>
     </section>
 
     <section class="section" aria-labelledby="h-areas">

@@ -1,5 +1,5 @@
 ---
-import { SITE, NAV, NAV_SUB } from '../data/site';
+import { SITE, NAV } from '../data/site';
 interface Props { updated: Date }
 const { updated } = Astro.props;
 const fmt = (d: Date) => d.toISOString().slice(0, 10);
@@ -17,12 +17,12 @@ const fmt = (d: Date) => d.toISOString().slice(0, 10);
           <div><dt>代表</dt><dd>{SITE.representative}（{SITE.jobTitle}）</dd></div>
           <div><dt>所在地</dt><dd>{SITE.addressFull}<br />（{SITE.addressNote}）</dd></div>
           <div><dt>電話</dt><dd><a href={`tel:${SITE.tel.replaceAll('-', '')}`}>{SITE.tel}</a><br />（{SITE.telNote}）</dd></div>
-          <div><dt>メール</dt><dd><a class="mono" href={`mailto:${SITE.email}`}>{SITE.email}</a></dd></div>
+          <div><dt>メール</dt><dd><a href={`mailto:${SITE.email}`}>{SITE.email}</a></dd></div>
         </dl>
       </address>
       <nav aria-label="フッターナビゲーション">
         <ul>
-          {[...NAV, ...NAV_SUB].map((n) => <li><a href={n.href}>{n.label}</a></li>)}
+          {NAV.map((n) => <li><a href={n.href}>{n.label}</a></li>)}
           <li><a href="/contact/">お問い合わせ</a></li>
           <li><a href={SITE.partner.url} rel="noopener">{SITE.partner.name}</a></li>
         </ul>

@@ -8,7 +8,7 @@ const updated = news.reduce((m, n) => { const d = n.data.dateModified ?? n.data.
 ---
 <Base title="労務ニュース" description="法改正・最低賃金・労務管理のポイントを、社会保険労務士がわかりやすく解説する労務ニュースです。毎月更新しています。" updated={updated}>
   <div class="wrap">
-    <PageHead title="労務ニュース" eyebrow="News" lead="法改正や労務管理のポイントを、毎月お届けしています。" updated={updated} />
+    <PageHead title="労務ニュース" lead="法改正や労務管理のポイントを、毎月お届けしています。" updated={updated} />
     <ul class="news-list prose">
       {news.map((n) => (
         <li>
