@@ -43,6 +43,8 @@ const ogImage = `${SITE.url}/og.png`;
   <link rel="canonical" href={canonical} />
   {noindex && <meta name="robots" content="noindex" />}
   <link rel="alternate" type="text/markdown" href={path === '/' ? '/index.md' : `${path}index.md`} title="Markdown版" />
+  <!-- AIエージェント向けの案内。/agents/ は人向けのリンクを置かず、llms.txt とサイトマップからたどれるようにしている -->
+  <link rel="describedby" href="/llms.txt" />
   <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
   <link rel="sitemap" href="/sitemap-index.xml" />
   <meta name="theme-color" content="#17798A" />
